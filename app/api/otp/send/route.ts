@@ -1,17 +1,29 @@
 import { NextResponse } from 'next/server';
-import { findCertificatesForLearner, type LookupType } from '@/lib/certificates';
-import { issueOtp, maskTarget, otpKey } from '@/lib/otp';
+import { issueOtp, otpKey } from '@/lib/otp';
+import { site } from '@/lib/site';
+import { findForLearner } from '@/lib/server/certs';
+import { allow } from '@/lib/server/limits';
+import { mailReady, sendMail } from '@/lib/server/mail';
+import { respond } from '@/lib/server/respond';
+import { text, UserError } from '@/lib/server/util';
 
-export async function POST(req: Request) {
-  const { name, type, value } = (await req.json().catch(() => ({}))) as { name?: string; type?: LookupType; value?: string };
-  if (!name || !type || !value) return NextResponse.json({ error: 'Enter your name and identifier.' }, { status: 400 });
+export const POST = (req: Request) =>
+  respond(req, 'otp', 60, async () => {
+    const body = (await req.json().catch(() => null)) ?? {};
+    const name = text(body.name, 120), value = text(body.value, 160), type = body.type;
+    if (!name || !value || !['mobile', 'email', 'reg'].includes(type)) throw new UserError('Enter your name and identifier.');
+    const dev = process.env.NODE_ENV !== 'production';
+    if (!mailReady() && !dev) return NextResponse.json({ error: 'Codes can’t be sent right now. Please contact us for your certificate.' }, { status: 400 });
+    const key = otpKey(name, type, value);
+    if (!(await allow(`otp:${key}`, 5, 10))) throw new UserError('Too many codes requested. Try again in a few minutes.');
 
-  const matches = await findCertificatesForLearner(name, type, value);
-  // Same response whether or not a record exists, so the form can't be used to probe who studied with us.
-  if (matches.length > 0) {
-    const code = issueOtp(otpKey(type, value));
-    // TODO: send `code` via MSG91 to the registered mobile, or by email. For reg. no. lookups, send to the mobile on file.
-    if (process.env.NODE_ENV !== 'production') console.log(`[otp] ${type}:${value} → ${code}`);
-  }
-  return NextResponse.json({ ok: true, maskedTo: maskTarget(type, value) });
-}
+    // The answer is the same whether or not a record exists, so the form can't be used to find out who studied with us.
+    const [match] = await findForLearner(name, type, value);
+    if (match) {
+      const code = await issueOtp(key);
+      if (dev && !mailReady()) console.log(`[otp] code for a certificate lookup: ${code}`);
+      // Not awaited: a slower answer would reveal that a record exists.
+      else void sendMail(match.email, `${code} is your ${site.name} code`, `Your code to open your certificate is ${code}. It works for 10 minutes.\n\nIf you didn't ask for it, ignore this email.`);
+    }
+    return NextResponse.json({ ok: true });
+  });

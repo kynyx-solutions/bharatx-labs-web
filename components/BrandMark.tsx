@@ -3,10 +3,10 @@ import { site } from '@/lib/site';
 
 /**
  * BharatX Labs brand mark.
- * variant "mark": logo symbol in a white chip + wordmark (for the dark header).
+ * variant "mark": logo symbol in a white chip + wordmark (for the header).
  * variant "full": the complete logo (for light backgrounds).
  */
-export default function BrandMark({ size = 40, tone = 'light', variant = 'mark' }: { size?: number; tone?: 'light' | 'dark'; variant?: 'mark' | 'full' }) {
+export default function BrandMark({ size = 40, variant = 'mark' }: { size?: number; variant?: 'mark' | 'full' }) {
   if (variant === 'full' && site.logo) {
     return <Image src={site.logo} alt={site.legalName} width={1000} height={665} style={{ height: size, width: 'auto' }} />;
   }
@@ -19,7 +19,7 @@ export default function BrandMark({ size = 40, tone = 'light', variant = 'mark' 
           <b style={{ fontFamily: 'var(--f-display)', color: 'var(--ink)', fontSize: size * 0.46 }}>BX</b>
         )}
       </span>
-      <span style={{ fontFamily: 'var(--f-display)', fontWeight: 700, fontSize: size * 0.5, color: tone === 'light' ? 'var(--on-dark)' : 'var(--ink)', lineHeight: 1 }}>
+      <span style={{ fontFamily: 'var(--f-display)', fontWeight: 700, fontSize: size * 0.5, color: 'var(--ink)', lineHeight: 1 }}>
         {site.name}
       </span>
     </span>

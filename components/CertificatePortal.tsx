@@ -36,7 +36,6 @@ export default function CertificatePortal() {
   const [type, setType] = useState<IdType>('mobile');
   const [value, setValue] = useState('');
   const [otp, setOtp] = useState('');
-  const [masked, setMasked] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [certs, setCerts] = useState<PublicCertificate[]>([]);
@@ -55,7 +54,6 @@ export default function CertificatePortal() {
     setBusy(false);
     const data = res ? await res.json().catch(() => ({})) : {};
     if (!res || !res.ok) return setErr(data.error || 'We couldn’t send the code. Try again in a minute.');
-    setMasked(data.maskedTo);
     setOtp('');
     setStep(2);
   }
@@ -84,12 +82,12 @@ export default function CertificatePortal() {
     <div className="stack" style={{ gap: 24 }}>
       <ol className="steps" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', margin: 0 }} aria-label="Progress">
         {['Your details', 'Verify code', 'Download & share'].map((l, i) => (
-          <li key={l} data-state={i + 1 < step ? 'done' : i + 1 === step ? 'current' : 'todo'} aria-current={i + 1 === step ? 'step' : undefined}><small>STEP 0{i + 1}</small><b>{l}</b></li>
+          <li key={l} data-state={i + 1 < step ? 'done' : i + 1 === step ? 'current' : 'todo'} aria-current={i + 1 === step ? 'step' : undefined}><b>{l}</b></li>
         ))}
       </ol>
 
       {step === 1 && (
-        <form className="card" style={{ borderRadius: 22, padding: 'clamp(22px, 3vw, 36px)', boxShadow: '0 12px 40px rgba(14,17,22,.08)' }} onSubmit={find}>
+        <form className="card" style={{ borderRadius: 22, padding: 'clamp(22px, 3vw, 36px)', boxShadow: '0 12px 40px rgba(10,74,36,.1)' }} onSubmit={find}>
           <h2 className="h3" style={{ fontSize: 26, marginBottom: 18 }}>Find your certificate</h2>
           <label className="field">Full name (as registered)<input className="input" value={name} onChange={(e) => { setName(e.target.value); setErr(''); }} autoComplete="name" /></label>
           <p className="small" style={{ margin: '20px 0 8px', color: 'var(--text-2)' }}>Find using</p>
@@ -102,14 +100,14 @@ export default function CertificatePortal() {
           <input id="lookup" className="input" value={value} onChange={(e) => { setValue(e.target.value); setErr(''); }} placeholder={cur.ph} inputMode={type === 'mobile' ? 'numeric' : undefined} />
           {err && <p className="error" role="alert">{err}</p>}
           <button type="submit" className="btn btn--accent btn--block" style={{ marginTop: 22 }} disabled={busy}>{busy ? 'Sending code…' : 'Find my certificate'}</button>
-          <p className="small" style={{ marginTop: 14 }}>For your privacy, we’ll send a one-time code to the mobile number or email you registered with.</p>
+          <p className="small" style={{ marginTop: 14 }}>For your privacy, we’ll send a one-time code to the email address you registered with.</p>
         </form>
       )}
 
       {step === 2 && (
         <form className="card" style={{ borderRadius: 22, padding: 'clamp(22px, 3vw, 36px)' }} onSubmit={confirm}>
           <h2 className="h3" style={{ fontSize: 26 }}>Enter the verification code</h2>
-          <p className="muted" style={{ margin: '8px 0 20px' }}>We sent a 6-digit code to <strong>{masked}</strong>. It expires in 10 minutes.</p>
+          <p className="muted" style={{ margin: '8px 0 20px' }}>If these details match our records, a 6-digit code is on its way to your <strong>registered email</strong>. It works for 10 minutes. Check the spam folder too.</p>
           <label className="field" style={{ maxWidth: 280 }}>6-digit code
             <input className="input mono" style={{ fontSize: 26, letterSpacing: '0.4em' }} value={otp} onChange={(e) => { setOtp(e.target.value.replace(/\D/g, '').slice(0, 6)); setErr(''); }} inputMode="numeric" autoComplete="one-time-code" maxLength={6} />
           </label>
@@ -144,7 +142,7 @@ export default function CertificatePortal() {
               </div>
             </article>
           ))}
-          <div className="card card--dark row" style={{ justifyContent: 'space-between' }}>
+          <div className="card card--tint row" style={{ justifyContent: 'space-between' }}>
             <span>Next step: put your certificate to work with your <strong>free AI Resume subscription</strong>.</span>
             <a href={site.aiResumeUrl} className="btn btn--accent" target="_blank" rel="noopener">Open AI Resume</a>
           </div>

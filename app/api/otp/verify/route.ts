@@ -1,22 +1,25 @@
 import { NextResponse } from 'next/server';
-import { findCertificatesForLearner, publicView, type LookupType } from '@/lib/certificates';
 import { checkOtp, otpKey } from '@/lib/otp';
 import { CERT_COOKIE, createCertSession } from '@/lib/session';
+import { findForLearner, publicView } from '@/lib/server/certs';
+import { respond } from '@/lib/server/respond';
+import { text, UserError } from '@/lib/server/util';
 
-export async function POST(req: Request) {
-  const { name, type, value, otp } = (await req.json().catch(() => ({}))) as { name?: string; type?: LookupType; value?: string; otp?: string };
-  if (!name || !type || !value || !otp) return NextResponse.json({ error: 'Missing details.' }, { status: 400 });
+export const POST = (req: Request) =>
+  respond(req, 'otp-check', 100, async () => {
+    const body = (await req.json().catch(() => null)) ?? {};
+    const name = text(body.name, 120), value = text(body.value, 160), type = body.type;
+    if (!name || !value || !['mobile', 'email', 'reg'].includes(type)) throw new UserError('Missing details.');
 
-  const result = checkOtp(otpKey(type, value), otp);
-  if (result === 'expired') return NextResponse.json({ error: 'This code has expired. Request a new one.' }, { status: 400 });
-  if (result === 'locked') return NextResponse.json({ error: 'Too many attempts. Request a new code.' }, { status: 429 });
-  if (result === 'wrong') return NextResponse.json({ error: 'That code is incorrect. Check it and try again.' }, { status: 400 });
+    const result = await checkOtp(otpKey(name, type, value), text(body.otp, 6));
+    if (result === 'expired') throw new UserError('That code is incorrect or has expired. Check it, or request a new one.');
+    if (result === 'locked') throw new UserError('Too many attempts. Request a new code.');
+    if (result === 'wrong') throw new UserError('That code is incorrect or has expired. Check it, or request a new one.');
 
-  const certs = await findCertificatesForLearner(name, type, value);
-  const res = NextResponse.json({ certificates: certs.map(publicView) });
-
-  // Unlock PDF downloads for these certificates for 30 minutes.
-  const session = createCertSession(certs.map((c) => c.id));
-  res.cookies.set(CERT_COOKIE, session.value, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/api/certificates', maxAge: session.maxAge });
-  return res;
-}
+    const certs = await findForLearner(name, type, value);
+    const res = NextResponse.json({ certificates: certs.map(publicView) });
+    // Unlock PDF downloads for these certificates for 30 minutes.
+    const session = createCertSession(certs.map((c) => c.cert_no));
+    res.cookies.set(CERT_COOKIE, session.value, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/api/certificates', maxAge: session.maxAge });
+    return res;
+  });

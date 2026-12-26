@@ -1,0 +1,324 @@
+[
+  {
+    "slug": "professional-certificate",
+    "title": "Professional Certificate Program in Artificial Intelligence, Generative AI & Business Automation",
+    "cat": "found",
+    "level": "Beginner",
+    "days": 20,
+    "hours": 40,
+    "blurb": "A 40-hour classroom program from AI basics to automating real business work, with a project and certificate.",
+    "flagship": true
+  },
+  {
+    "slug": "ai-literacy-and-digital-productivity",
+    "title": "AI Literacy & Digital Productivity",
+    "cat": "found",
+    "level": "Beginner",
+    "days": 2,
+    "hours": 4,
+    "blurb": "Understand AI and use everyday digital tools with confidence."
+  },
+  {
+    "slug": "chatgpt-and-generative-ai-for-beginners",
+    "title": "ChatGPT & Generative AI for Beginners",
+    "cat": "found",
+    "level": "Beginner",
+    "days": 3,
+    "hours": 6,
+    "blurb": "Your first hands-on steps with ChatGPT and other GenAI tools."
+  },
+  {
+    "slug": "prompt-engineering-masterclass",
+    "title": "Prompt Engineering Masterclass",
+    "cat": "found",
+    "level": "Beginner",
+    "days": 5,
+    "hours": 10,
+    "blurb": "Write prompts that give accurate, reliable and reusable results.",
+    "details": {
+      "summary": "Learn to write prompts that give accurate, reliable and reusable results, and build a personal prompt toolkit for study, work and business.",
+      "audience": "Students, working professionals, MSME owners, teachers and anyone who uses AI tools and wants better results from them.",
+      "prereq": "None. Basic computer use and a Gmail account. Lab systems are provided.",
+      "tools": [
+        "ChatGPT",
+        "Gemini",
+        "Claude",
+        "Perplexity",
+        "NotebookLM"
+      ],
+      "outcomes": [
+        "Explain how AI chat tools read and respond to prompts",
+        "Structure prompts with role, context, task and format",
+        "Use examples and step-by-step reasoning for accuracy",
+        "Get tables, templates and structured output on demand",
+        "Apply prompts to email, reports, research and marketing",
+        "Build and reuse your own prompt library"
+      ],
+      "plan": [
+        {
+          "title": "How AI reads your prompt",
+          "detail": "How large language models work, their limits, and the anatomy of a good prompt."
+        },
+        {
+          "title": "Core prompting techniques",
+          "detail": "Roles, context, constraints, few-shot examples and step-by-step instructions."
+        },
+        {
+          "title": "Structured output",
+          "detail": "Tables, checklists, templates and formats you can paste straight into your work."
+        },
+        {
+          "title": "Prompts for real work",
+          "detail": "Emails, reports, research with sources, data summaries and marketing content."
+        },
+        {
+          "title": "Capstone and assessment",
+          "detail": "Build your prompt toolkit for a real use case, submit the project and take the test."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "ai-tools-for-office-productivity",
+    "title": "AI Tools for Office Productivity",
+    "cat": "found",
+    "level": "Beginner",
+    "days": 5,
+    "hours": 10,
+    "blurb": "Use AI in documents, sheets, email and presentations to save hours."
+  },
+  {
+    "slug": "future-skills-program-ai-iot-blockchain-and-robotics",
+    "title": "Future Skills Program (AI, IoT, Blockchain & Robotics)",
+    "cat": "found",
+    "level": "Beginner",
+    "days": 2,
+    "hours": 4,
+    "blurb": "A practical introduction to the technologies shaping the next decade."
+  },
+  {
+    "slug": "generative-ai-application-development-no-code",
+    "title": "Generative AI Application Development (No-Code)",
+    "cat": "build",
+    "level": "Intermediate",
+    "days": 15,
+    "hours": 30,
+    "blurb": "Build working GenAI apps without writing code."
+  },
+  {
+    "slug": "ai-agent-development-using-no-code-tools",
+    "title": "AI Agent Development using No-Code Tools",
+    "cat": "build",
+    "level": "Intermediate",
+    "days": 15,
+    "hours": 30,
+    "blurb": "Design agents that research, respond and complete tasks on their own."
+  },
+  {
+    "slug": "business-automation-using-ai",
+    "title": "Business Automation using AI",
+    "cat": "build",
+    "level": "Intermediate",
+    "days": 7,
+    "hours": 14,
+    "blurb": "Automate repetitive work across sales, HR, accounts and support."
+  },
+  {
+    "slug": "python-for-ai-beginners",
+    "title": "Python for AI Beginners",
+    "cat": "eng",
+    "level": "Beginner",
+    "days": 15,
+    "hours": 30,
+    "blurb": "Python from zero, through to data handling and simple AI models."
+  },
+  {
+    "slug": "data-analytics-using-excel-and-ai",
+    "title": "Data Analytics using Excel & AI",
+    "cat": "eng",
+    "level": "Beginner",
+    "days": 7,
+    "hours": 14,
+    "blurb": "Clean, analyse and present data faster with Excel and AI."
+  },
+  {
+    "slug": "power-bi-with-ai-insights",
+    "title": "Power BI with AI Insights",
+    "cat": "eng",
+    "level": "Intermediate",
+    "days": 7,
+    "hours": 14,
+    "blurb": "Build interactive dashboards and AI-assisted business insights."
+  },
+  {
+    "slug": "ai-engineering-with-large-language-models-llms",
+    "title": "AI Engineering with Large Language Models (LLMs)",
+    "cat": "eng",
+    "level": "Advanced",
+    "days": 2,
+    "hours": 4,
+    "blurb": "How LLMs work and how to build reliable applications on them."
+  },
+  {
+    "slug": "agentic-ai-and-autonomous-systems",
+    "title": "Agentic AI & Autonomous Systems",
+    "cat": "eng",
+    "level": "Advanced",
+    "days": 3,
+    "hours": 6,
+    "blurb": "Multi-step agents that plan, use tools and act with oversight."
+  },
+  {
+    "slug": "retrieval-augmented-generation-rag-and-vector-databases",
+    "title": "Retrieval Augmented Generation (RAG) & Vector Databases",
+    "cat": "eng",
+    "level": "Advanced",
+    "days": 5,
+    "hours": 10,
+    "blurb": "Ground AI answers in your own documents and data."
+  },
+  {
+    "slug": "mlops-and-ai-model-deployment",
+    "title": "MLOps & AI Model Deployment",
+    "cat": "eng",
+    "level": "Advanced",
+    "days": 5,
+    "hours": 10,
+    "blurb": "Take models from notebook to production and keep them healthy."
+  },
+  {
+    "slug": "ai-for-msmes-and-small-businesses",
+    "title": "AI for MSMEs & Small Businesses",
+    "cat": "biz",
+    "level": "Beginner",
+    "days": 3,
+    "hours": 6,
+    "blurb": "Practical AI for marketing, customers and operations in small firms."
+  },
+  {
+    "slug": "ai-powered-digital-marketing",
+    "title": "AI Powered Digital Marketing",
+    "cat": "biz",
+    "level": "Intermediate",
+    "days": 7,
+    "hours": 14,
+    "blurb": "Plan, create and optimise campaigns with AI across channels."
+  },
+  {
+    "slug": "ai-content-creation-and-social-media",
+    "title": "AI Content Creation & Social Media",
+    "cat": "biz",
+    "level": "Beginner",
+    "days": 5,
+    "hours": 10,
+    "blurb": "Create posts, images and short videos with AI, consistently."
+  },
+  {
+    "slug": "ai-for-finance-and-accounting",
+    "title": "AI for Finance & Accounting",
+    "cat": "biz",
+    "level": "Intermediate",
+    "days": 5,
+    "hours": 10,
+    "blurb": "Use AI for bookkeeping, reconciliation, reporting and analysis."
+  },
+  {
+    "slug": "ai-entrepreneurship-bootcamp",
+    "title": "AI Entrepreneurship Bootcamp",
+    "cat": "biz",
+    "level": "Beginner",
+    "days": 2,
+    "hours": 4,
+    "blurb": "Turn an AI idea into a business you can test quickly."
+  },
+  {
+    "slug": "entrepreneurship-startup-and-innovation-management",
+    "title": "Entrepreneurship, Startup & Innovation Management",
+    "cat": "biz",
+    "level": "Intermediate",
+    "days": 5,
+    "hours": 10,
+    "blurb": "From idea validation to funding, schemes and growth."
+  },
+  {
+    "slug": "ai-resume-building-and-career-accelerator",
+    "title": "AI Resume Building & Career Accelerator",
+    "cat": "biz",
+    "level": "Beginner",
+    "days": 2,
+    "hours": 4,
+    "blurb": "An AI-assisted resume, LinkedIn profile and job search plan."
+  },
+  {
+    "slug": "job-readiness-program-with-ai-communication-and-interview-preparation",
+    "title": "Job Readiness Program with AI, Communication & Interview Preparation",
+    "cat": "biz",
+    "level": "Beginner",
+    "days": 3,
+    "hours": 6,
+    "blurb": "Communication, mock interviews and AI-powered job preparation."
+  },
+  {
+    "slug": "executive-program-on-ai-leadership-and-digital-transformation",
+    "title": "Executive Program on AI Leadership & Digital Transformation",
+    "cat": "biz",
+    "level": "Leaders",
+    "days": 7,
+    "hours": 14,
+    "blurb": "Lead AI adoption and digital transformation in your organisation."
+  },
+  {
+    "slug": "ai-for-teachers-and-educators",
+    "title": "AI for Teachers & Educators",
+    "cat": "sector",
+    "level": "Beginner",
+    "days": 3,
+    "hours": 6,
+    "blurb": "Plan lessons, create material and assess faster with AI."
+  },
+  {
+    "slug": "ai-in-education-and-edtech",
+    "title": "AI in Education & EdTech",
+    "cat": "sector",
+    "level": "Intermediate",
+    "days": 5,
+    "hours": 10,
+    "blurb": "How AI is reshaping learning, institutions and EdTech products."
+  },
+  {
+    "slug": "ai-in-healthcare-and-life-sciences",
+    "title": "AI in Healthcare & Life Sciences",
+    "cat": "sector",
+    "level": "Intermediate",
+    "days": 3,
+    "hours": 6,
+    "blurb": "AI use cases in diagnostics, hospital operations and research."
+  },
+  {
+    "slug": "ai-for-agriculture-and-smart-farming",
+    "title": "AI for Agriculture & Smart Farming",
+    "cat": "sector",
+    "level": "Beginner",
+    "days": 7,
+    "hours": 14,
+    "blurb": "Crop advisory, weather, soil and market insights with AI."
+  },
+  {
+    "slug": "ai-for-manufacturing-and-industry-4-0",
+    "title": "AI for Manufacturing & Industry 4.0",
+    "cat": "sector",
+    "level": "Intermediate",
+    "days": 2,
+    "hours": 4,
+    "blurb": "Quality checks, predictive maintenance and smart factories."
+  },
+  {
+    "slug": "ai-for-government-and-smart-governance",
+    "title": "AI for Government & Smart Governance",
+    "cat": "sector",
+    "level": "Intermediate",
+    "days": 7,
+    "hours": 14,
+    "blurb": "AI for citizen services, records and data-driven decisions."
+  }
+]

@@ -60,9 +60,8 @@ function Field({ children, width, grow, align }: { children: React.ReactNode; wi
   return <Text style={[s.field, width ? { minWidth: width } : {}, grow ? { flexGrow: 1, textAlign: align ?? 'left', paddingLeft: align === 'center' ? 4 : 22 } : {}]}>{children}</Text>;
 }
 
-export default function CertificatePdf({ cert, qrDataUrl }: { cert: CertificateRecord; qrDataUrl: string }) {
+export default function CertificatePdf({ cert, photo, qrDataUrl }: { cert: CertificateRecord; photo: { data: Buffer; format: 'png' | 'jpg' }; qrDataUrl: string }) {
   const centre = centres[cert.centreId] ?? centres.okhla;
-  const photo = /^https?:\/\//.test(cert.photoUrl) ? cert.photoUrl : pub(cert.photoUrl);
   return (
     <Document title={`${cert.program} — ${cert.name}`} author={site.legalName} subject={`Certificate ${cert.id}`} creator={site.legalName} producer={site.legalName}>
       <Page size="A4" orientation="landscape" style={s.page}>

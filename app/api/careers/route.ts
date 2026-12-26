@@ -1,11 +1,11 @@
-import { NextResponse } from 'next/server';
+import { createLeadFromForm } from '@/lib/server/leads';
+import { respond } from '@/lib/server/respond';
+import { UserError } from '@/lib/server/util';
 
-export async function POST(req: Request) {
-  const form = await req.formData().catch(() => null);
-  if (!form) return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
-  const resume = form.get('resume');
-  if (resume instanceof File && resume.size > 5 * 1024 * 1024) return NextResponse.json({ error: 'Resume must be under 5 MB' }, { status: 413 });
-  // TODO: upload the resume to storage (S3 / R2), save the application and email the careers inbox.
-  console.log('[careers]', Object.fromEntries([...form.entries()].map(([k, v]) => [k, v instanceof File ? v.name : v])));
-  return NextResponse.json({ ok: true });
-}
+/** Career applications with an optional resume. Saved as leads in the admin. */
+export const POST = (req: Request) =>
+  respond(req, 'form', 80, async () => {
+    const form = await req.formData().catch(() => null);
+    if (!form) throw new UserError('This form could not be read. Reload the page and try again.');
+    await createLeadFromForm({ ...Object.fromEntries(form.entries()), type: 'careers' }, form.get('resume'));
+  });

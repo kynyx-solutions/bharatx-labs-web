@@ -5,7 +5,7 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://bharatxlabs.com',
   partnerLine: 'Official AI Partner for Ministry of MSME & NSIC',
   description:
-    'AI solutions for businesses and certification programs in AI, technology and digital literacy, delivered with NSIC Technical Services Centre, Okhla, New Delhi.',
+    'Certification courses in AI, automation, data and digital skills, delivered with NSIC Technical Services Centre, Okhla, New Delhi. We also build AI solutions for businesses.',
   venue: 'NSIC Technical Services Centre, Okhla Phase III, New Delhi – 110020',
   venueShort: 'NSIC TSC, Okhla',
   batchTime: '10 AM – 12 PM',
@@ -34,10 +34,10 @@ export const site = {
 };
 
 export const nav = [
-  { href: '/about', label: 'About' },
-  { href: '/solutions', label: 'Solutions' },
-  { href: '/academy', label: 'Academy' },
+  { href: '/academy', label: 'Courses' },
   { href: '/batches', label: 'Batches' },
   { href: '/partner', label: 'Partner with us' },
+  { href: '/solutions', label: 'AI Solutions' },
+  { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
 ];

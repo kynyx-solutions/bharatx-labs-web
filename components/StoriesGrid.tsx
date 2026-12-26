@@ -19,9 +19,9 @@ export default function StoriesGrid() {
             </div>
             <div className="grid" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
               <div className="card card--paper" style={{ padding: 12, border: 0 }}><div className="small">BEFORE</div><div style={{ fontSize: 15 }}>{s.before}</div></div>
-              <div className="card card--dark" style={{ padding: 12 }}><div style={{ fontSize: 12, color: 'var(--accent)' }}>AFTER</div><div style={{ fontSize: 15 }}>{s.after}</div></div>
+              <div className="card card--tint" style={{ padding: 12 }}><div style={{ fontSize: 12, color: 'var(--orange-text)' }}>AFTER</div><div style={{ fontSize: 15 }}>{s.after}</div></div>
             </div>
-            <blockquote style={{ margin: 0, color: '#2a2f38' }}>“{s.quote}”</blockquote>
+            <blockquote style={{ margin: 0, color: 'var(--text)' }}>“{s.quote}”</blockquote>
             <span className="mono small">{s.program}</span>
           </article>
         ))}

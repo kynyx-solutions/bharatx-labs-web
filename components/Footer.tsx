@@ -2,11 +2,11 @@ import Link from 'next/link';
 import { site } from '@/lib/site';
 
 const cols = [
-  { title: 'Solutions', links: [['/solutions', 'AI strategy'], ['/solutions', 'Automation'], ['/solutions', 'Enterprise AI']] },
   {
-    title: 'Academy',
+    title: 'Courses',
     links: [['/academy', 'All courses'], ['/partner#institutions', 'For institutions'], ['/partner#enterprise', 'Corporate training'], ['/batches', 'Upcoming batches'], ['/my-certificate', 'Download my certificate'], ['/verify', 'Verify a certificate']],
   },
+  { title: 'AI Solutions', links: [['/solutions', 'AI strategy'], ['/solutions', 'Automation'], ['/solutions', 'Enterprise AI']] },
   {
     title: 'Company',
     links: [['/about', 'About'], ['/news', 'News & gallery'], ['/stories', 'Success stories'], ['/blog', 'Blog'], ['/careers', 'Careers'], ['/contact', 'Contact'], ['/policies/privacy', 'Privacy · Terms · Refunds']],
@@ -20,7 +20,7 @@ export default function Footer() {
         <div className="site-footer__grid">
           <div>
             <div className="site-footer__brand">BharatX Labs</div>
-            <p style={{ margin: '10px 0 0', fontSize: 14 }}>AI solutions for businesses and certification programs for the people who use them.</p>
+            <p style={{ margin: '10px 0 0', fontSize: 14 }}>Certification courses in AI and digital skills, and AI solutions for businesses.</p>
             <p style={{ margin: '12px 0 0', fontSize: 14, color: 'var(--on-dark)' }}><strong>{site.partnerLine}</strong></p>
           </div>
           {cols.map((c) => (

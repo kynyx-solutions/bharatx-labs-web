@@ -9,7 +9,7 @@ const features = [
 
 export default function AiResumePerk({ badge = 'FREE with every course', title = 'Free AI Resume subscription for every learner.' }: { badge?: string; title?: string }) {
   return (
-    <div id="ai-resume" className="card card--dark" style={{ borderRadius: 24, padding: 'clamp(28px, 4vw, 56px)' }}>
+    <div id="ai-resume" className="card card--warm" style={{ borderRadius: 24, padding: 'clamp(28px, 4vw, 56px)' }}>
       <div className="split">
         <div className="side" style={{ flexBasis: 360 }}>
           <span className="pill-accent">{badge}</span>
@@ -19,12 +19,12 @@ export default function AiResumePerk({ badge = 'FREE with every course', title =
           </p>
           <div className="row" style={{ gap: '14px 20px' }}>
             <a href={site.aiResumeUrl} className="btn btn--accent" target="_blank" rel="noopener">Explore AI Resume</a>
-            <span className="small" style={{ color: 'var(--on-dark-3)' }}>Validity: [X months] from enrollment</span>
+            <span className="small" style={{ color: 'var(--text-3)' }}>Validity: [X months] from enrollment</span>
           </div>
         </div>
         <div className="grow grid grid-240" style={{ flexBasis: 520, gap: 16 }}>
           {features.map(([h, p]) => (
-            <div key={h} className="card card--panel"><h3>{h}</h3><p>{p}</p></div>
+            <div key={h} className="card"><h3>{h}</h3><p>{p}</p></div>
           ))}
         </div>
       </div>

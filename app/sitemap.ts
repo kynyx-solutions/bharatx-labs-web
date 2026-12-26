@@ -1,14 +1,17 @@
 import type { MetadataRoute } from 'next';
-import { courses, flagship } from '@/lib/data/courses';
-import { policies } from '@/lib/data/policies';
+import { sitePages } from '@/lib/data/pages';
+import { publicCourses } from '@/lib/server/courses';
+import { publicPosts } from '@/lib/server/posts';
 import { site } from '@/lib/site';
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ['', '/about', '/solutions', '/academy', '/batches', '/partner', '/contact', '/verify', '/my-certificate', '/news', '/stories', '/blog', '/careers'];
+/** Made for each request: saving in the admin does not refresh a stored sitemap. */
+export const dynamic = 'force-dynamic';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [courses, posts] = await Promise.all([publicCourses(), publicPosts()]);
   return [
-    ...pages.map((p) => ({ url: `${site.url}${p}`, changeFrequency: 'weekly' as const, priority: p === '' ? 1 : 0.7 })),
-    { url: `${site.url}/academy/${flagship.slug}`, priority: 0.9 },
+    ...sitePages.map((p) => ({ url: `${site.url}${p.path === '/' ? '' : p.path}`, priority: p.priority })),
     ...courses.map((c) => ({ url: `${site.url}/academy/${c.slug}`, priority: 0.6 })),
-    ...policies.map((p) => ({ url: `${site.url}/policies/${p.id}`, priority: 0.2 })),
+    ...posts.map((p) => ({ url: `${site.url}/blog/${p.slug}`, lastModified: p.updated_at, priority: 0.6 })),
   ];
 }

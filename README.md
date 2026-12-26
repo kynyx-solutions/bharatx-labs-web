@@ -7,19 +7,31 @@ Designed & developed by **Kynyx Solutions**.
 
 ```bash
 npm install
-cp .env.example .env.local      # fill in values as you go
-npm run dev                     # http://localhost:3000
+cp .env.example .env.local
+npm run db:local                      # local PostgreSQL; leave it running in its own terminal
+npm run db:migrate                    # creates the tables and loads the 31 programs
+npm run admin -- you@example.com      # creates the admin login (asks for a password)
+npm run db:demo                       # optional: made-up leads, students and batches
+npm run dev                           # http://localhost:3000, admin at /admin
 ```
 
-Other scripts: `npm run build`, `npm start`, `npm run lint`, `npm run typecheck`.
-Requires Node.js 18.17+ (Node 20 LTS recommended).
+Other scripts: `npm run build` (needs the database), `npm start`, `npm run lint`, `npm run typecheck`, `npm test`
+(uses the separate local database `bharatx_test`). Requires Node.js 20.12+ (22 LTS recommended).
 
-### Try the demo flows locally
-- **Verify a certificate:** `/verify` → enter `BXL/2026/0001`
-- **Download my certificate:** `/my-certificate` → name `Sample Learner`, mobile `9876543210`, OTP `123456` (dev mode)
-- **Enroll:** `/enroll` → completes with a demo enrollment ID (Razorpay not connected yet)
-- **Certificate PDF:** after the OTP step on `/my-certificate`, click **Download PDF**.
-  In dev mode you can also open `/api/certificates/pdf?id=BXL/2026/0001` directly.
+## Admin (`/admin`)
+
+One admin login with email and password. Dashboard, leads, students and fees, batches, courses, certificates, blog, Google texts (SEO), settings
+and a change history. The design and the reasons behind it: [part one](docs/admin-dashboard-design.md), [part two](docs/admin-part-two-design.md).
+
+- `app/admin/actions.ts`: everything the admin can change. Each action checks the login first.
+- `lib/server/`: the rules (seat counts, certificate numbers, erasing personal data…). Tests: `tests/`.
+- `db/migrations/`: tables. Add a new numbered file for each change; `npm run db:migrate` applies it.
+- `db/covers/`: photos of the ten example posts. `covers.json` has the photographer, licence and source of each.
+- `db/articles/`: their texts, loaded once into empty drafts. Later changes are made in the admin.
+- Blog posts are stored as the parts listed in `lib/post-doc.ts`; anything else is dropped. Photos for the public site are at `/media/<id>`.
+- Page titles and descriptions: defaults in `lib/data/pages.ts`, own texts from the admin. A new public page needs a line there and `pageMetadata()`.
+- Every admin page, action and download must call `requireAdmin()`. A layout alone does not protect the pages inside it.
+- Forgotten password: run `npm run admin -- <email>` on the server to set a new one.
 
 ## Certificates (implemented)
 Certificates follow the **NSIC co-issued bilingual format** (Hindi / English): NSIC header and centre details,
@@ -32,18 +44,19 @@ Authorized Signatory (BharatX Labs Foundation), NSIC centre seal and Head of Cen
 - Issuing centres (address, unit name, Head of Centre label, seal image): `lib/data/centres.ts` — Okhla and Bodhgaya
   are set up; add more there. Put each centre's **official seal PNG** (supplied by NSIC) in `public/certificates/seals/`
   and set its `seal` path. Until then a dashed "Centre seal" placeholder prints.
-- Certificate fields per learner: `lib/certificates.ts` (`serialNo`, `guardianName`, `photoUrl`, `conduct`, `centreId`, …).
-  Enrollment now collects the parent's name and a passport photo (JPG/PNG, < 2 MB).
-- **Access control:** `/api/otp/verify` sets a signed, httpOnly cookie (30 min) listing the learner's certificate IDs;
-  the PDF route only serves those (always in production; in dev set `CERT_PDF_REQUIRE_SESSION=true`).
-  Set `CERT_SESSION_SECRET` in production.
+- Certificates are issued in the admin from a finished batch and stored in the `certificates` table.
+- **Checking one:** `/verify` works with the certificate number, or the registered name with the mobile number or email.
+- **Downloading one:** `/my-certificate` emails a code to the registered address, then a signed, httpOnly cookie (30 min)
+  unlocks the PDF. Set `CERT_SESSION_SECRET` and the SMTP settings on the live site.
 - To do: scanned signature PNGs for both signatories, centre seal PNGs, and caching generated PDFs in storage.
 
 ## Project structure
 
 ```
 app/
-  layout.tsx                    Partner bar + header + footer on every page, SEO metadata, JSON-LD
+  layout.tsx                    Fonts and SEO metadata
+  admin/                        Admin dashboard
+  (site)/                       Public pages, with the partner bar, header and footer:
   page.tsx                      Homepage
   about/ solutions/ partner/ contact/ careers/ news/ stories/ blog/
   academy/page.tsx              Catalogue (30 programs, filters by category & level)
@@ -51,19 +64,19 @@ app/
   academy/professional-certificate/   Flagship 40-hour program page
   batches/  enroll/  verify/  my-certificate/
   policies/[doc]/               privacy | terms | refund
-  api/                          Backend stubs (see "Backend to build")
+  api/                          Forms, certificate check, codes and PDF
   sitemap.ts  robots.ts  not-found.tsx
 components/                     Header, Footer, PartnerBar, Certificate, Catalogue, EnrollFlow,
                                 VerifyForm, CertificatePortal, forms, filters…
 lib/
   site.ts                       Contact details, venue, partner line, nav  ← fill placeholders here
-  data/courses.ts               30 programs (from Lesson_Plan.xlsx) + flagship details
+  data/courses.ts               Categories, course type, flagship text (courses are in the database; starting list: db/courses.json)
   data/curriculum.ts            20 modules / 301 hrs (from Course_Curriculum.xlsx)
-  data/batches.ts               Upcoming batches (move to CMS/admin)
+  data/batches.ts               Batch type (batches are in the database)
   data/content.ts               FAQs, blog, news, stories, careers
   data/policies.ts              DRAFT legal text — needs lawyer review
-  certificates.ts               Mock certificate store → replace with DB queries
-  otp.ts                        Dev-only OTP store → replace with Redis/DB + MSG91
+  certificates.ts               Certificate types
+  otp.ts                        One-time codes
 public/logos/                   BharatX Labs, NSIC, MSME, BharatX, Cehro, digiGini (transparent PNGs)
 ```
 
@@ -74,28 +87,25 @@ Fonts load through `next/font` in `lib/fonts.ts` (Bricolage Grotesque, IBM Plex 
 
 ## Content still needed from the client
 Search the code for `[` placeholders and `TODO`. Main items:
-- Fees, batch dates, seats left (`lib/data/batches.ts`)
+- Fees, batch dates and seats (enter them in the admin)
 - Phone, emails, office address (`lib/site.ts`)
 - Team photos/names, founding story, testimonials, case studies, news photos
-- Day-wise plans & outcomes for 29 programs (only Prompt Engineering has full details)
+- Day-wise plans & outcomes for 29 programs (enter them in the admin; only Prompt Engineering has full details)
 - Refund %, retention period, Grievance Officer (`lib/data/policies.ts`) — **lawyer review required**
 - LinkedIn company page ID → `NEXT_PUBLIC_LINKEDIN_ORG_ID`
 - Written permission to use the NSIC and Ministry of MSME logos. The MSME logo contains the
   State Emblem of India, whose use is restricted by law — confirm authorisation before launch.
 
-## Backend to build (recommended order)
-1. **Database** — PostgreSQL (Prisma or Drizzle). Tables: learners, batches, enrollments, payments, certificates, enquiries.
-2. **CMS** — Sanity or Strapi for courses, batches, blog, news, stories; replace `lib/data/*` imports.
-3. **Enrollment & payments** — `app/api/enroll`: create Razorpay order → Checkout → `/api/enroll/verify` signature check →
-   webhook fallback → GST invoice, WhatsApp/email confirmation, AI Resume activation email.
-4. **Certificates** — admin bulk issue (CSV upload), `findCertificateById` / `findCertificatesForLearner` from DB.
-   PDF generation is already done; add caching in storage and an admin "revoke" flag.
-5. **OTP** — MSG91 (DLT-registered template; start DLT registration early, it takes 1–2 weeks) + SMTP email;
-   store hashed OTPs with expiry; signed session cookie so PDFs are only served to the verified learner.
-6. **Forms** — `api/enquiry`, `api/careers` → DB + email/CRM; resume upload to S3/R2; add rate limiting & captcha.
-7. **Admin panel** — batches, enrollments, attendance, results, certificate issue/revoke.
+## Still to build
+- Online payment (Razorpay), GST invoices, codes over SMS (MSG91), WhatsApp messages from the system
+- Editing homepage text, FAQs, photos, stories and blog in the admin; staff logins
 
 ## Deploy
 - **Vercel** (simplest) or **AWS Mumbai** (if data must stay in India).
 - Point `bharatxlabs.com` DNS (Cloudflare recommended), set env vars, enable HTTPS.
+- PostgreSQL in the Mumbai region. Run `npm run db:migrate` before each release, and `npm run admin -- <email>` once.
+- Keep the server running between requests (a normal Node server). Emails are sent after the reply to the visitor, which some
+  serverless hosts cut short.
+- Behind a proxy, pass the visitor's address in `X-Real-IP`, or form limits will count all visitors as one.
+- **Backups:** nightly `pg_dump -Fc "$DATABASE_URL"` to separate storage, kept 30 days. Test a `pg_restore` before launch.
 - After launch: Google Search Console + sitemap (`/sitemap.xml`), GA4, Bing Webmaster Tools.

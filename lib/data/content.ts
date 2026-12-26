@@ -1,4 +1,4 @@
-// Content for FAQs, blog, news, stories and careers.
+// Content for FAQs, news, stories and careers, and the blog's categories. Blog posts are in the database.
 // TODO: move to the CMS (Sanity / Strapi) so the BharatX Labs team can edit it.
 
 export const homeFaqs = [
@@ -20,24 +20,12 @@ export const programFaqs = [
 ];
 
 export type BlogCat = 'basics' | 'msme' | 'career' | 'tech';
-export const blogCats: { id: BlogCat; label: string; tag: string }[] = [
-  { id: 'basics', label: 'AI basics', tag: 'AI basics' },
-  { id: 'msme', label: 'AI for MSMEs', tag: 'AI for MSMEs' },
-  { id: 'career', label: 'Careers', tag: 'Careers' },
-  { id: 'tech', label: 'Tech skills', tag: 'Tech skills' },
+export const blogCats: { id: BlogCat; label: string }[] = [
+  { id: 'basics', label: 'AI basics' },
+  { id: 'msme', label: 'AI for MSMEs' },
+  { id: 'career', label: 'Careers' },
+  { id: 'tech', label: 'Tech skills' },
 ];
-export const posts: { c: BlogCat; title: string; dek: string; read: number }[] = [
-  { c: 'basics', title: 'ChatGPT vs Gemini vs Claude: which one should you use for work?', dek: 'A plain-language comparison with examples for writing, research and data.', read: 7 },
-  { c: 'basics', title: 'How to write prompts that actually work: a beginner’s guide', dek: 'Five simple patterns that turn vague answers into useful ones.', read: 6 },
-  { c: 'basics', title: 'What is Agentic AI? A simple explainer', dek: 'How AI agents differ from chatbots, and where they are useful today.', read: 5 },
-  { c: 'msme', title: 'How small businesses can automate WhatsApp replies with AI', dek: 'Set up instant answers for common customer questions, step by step.', read: 8 },
-  { c: 'msme', title: 'Using AI for accounts and GST paperwork: what works and what to avoid', dek: 'Where AI saves time in bookkeeping, and where a human must check.', read: 7 },
-  { c: 'career', title: 'How to build an ATS-friendly resume with AI', dek: 'Get past screening software and in front of recruiters, using AI Resume.', read: 6 },
-  { c: 'career', title: '15 AI interview questions freshers are being asked', dek: 'With sample answers and how to practise them out loud.', read: 9 },
-  { c: 'tech', title: 'Excel or Power BI? Choosing the right tool for your data', dek: 'When a spreadsheet is enough and when you need dashboards.', read: 6 },
-  { c: 'tech', title: 'Python for absolute beginners: your first 7 days', dek: 'A day-by-day plan to go from zero to your first data script.', read: 8 },
-];
-
 export type NewsType = 'News' | 'Events' | 'Media';
 export const newsItems: { type: NewsType; title: string; img: string }[] = [
   { type: 'News', title: 'Batch 1 of the Professional Certificate Program begins at NSIC TSC, Okhla', img: '[Photo: Batch 1 classroom]' },

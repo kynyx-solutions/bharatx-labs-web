@@ -7,11 +7,23 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.mts",
+    "db:local": "node scripts/db-local.mjs",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "db:demo": "tsx scripts/db-demo.mts",
+    "admin": "node scripts/admin.mjs"
   },
   "dependencies": {
     "@react-pdf/renderer": "3.4.4",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
     "next": "14.2.25",
+    "nodemailer": "^8.0.11",
+    "pg": "^8.23.1",
     "qrcode": "1.5.3",
     "qrcode.react": "3.1.0",
     "react": "18.3.1",
@@ -19,11 +31,15 @@
   },
   "devDependencies": {
     "@types/node": "20.14.10",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
     "@types/qrcode": "1.5.5",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
+    "embedded-postgres": "^18.4.0-beta.17",
     "eslint": "8.57.0",
     "eslint-config-next": "14.2.25",
+    "tsx": "^4.23.16",
     "typescript": "5.4.5"
   }
 }

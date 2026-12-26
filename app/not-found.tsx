@@ -1,7 +1,9 @@
 import Link from 'next/link';
+import SiteShell from '@/components/SiteShell';
 
 export default function NotFound() {
   return (
+    <SiteShell>
     <section className="section">
       <div className="container" style={{ maxWidth: 720 }}>
         <h1 className="h1" style={{ fontSize: 48 }}>This page doesn’t exist.</h1>
@@ -12,5 +14,6 @@ export default function NotFound() {
         </div>
       </div>
     </section>
+    </SiteShell>
   );
 }

@@ -28,7 +28,7 @@ export default function Header() {
           ))}
         </nav>
         <div className="header-ctas">
-          <Link href="/my-certificate" className="btn btn--ghost btn--sm">Download certificate</Link>
+          <Link href="/my-certificate" className="btn btn--outline btn--sm">Download certificate</Link>
           <Link href="/enroll" className="btn btn--accent btn--sm">Enroll now</Link>
         </div>
       </div>

@@ -7,13 +7,13 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 export const CERT_COOKIE = 'bxl_cert_session';
 const TTL_SECONDS = 30 * 60; // 30 minutes
 
-function secret() {
+export function certSecret() {
   const s = process.env.CERT_SESSION_SECRET;
   if (!s && process.env.NODE_ENV === 'production') throw new Error('CERT_SESSION_SECRET is not set');
   return s || 'dev-only-secret-change-me';
 }
 
-const sign = (payload: string) => createHmac('sha256', secret()).update(payload).digest('base64url');
+const sign = (payload: string) => createHmac('sha256', certSecret()).update(payload).digest('base64url');
 
 export function createCertSession(certIds: string[]) {
   const payload = Buffer.from(JSON.stringify({ ids: certIds, exp: Math.floor(Date.now() / 1000) + TTL_SECONDS })).toString('base64url');
