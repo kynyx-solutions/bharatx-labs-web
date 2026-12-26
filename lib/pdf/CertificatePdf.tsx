@@ -38,7 +38,6 @@ const s = StyleSheet.create({
   unitHi: { fontWeight: 700, fontSize: 15, color: NAVY, marginTop: 2, lineHeight: 1.15 },
   unitEn: { fontWeight: 700, fontSize: 12.5, color: NAVY, lineHeight: 1.2 },
   brand: { flexDirection: 'row', alignItems: 'center' },
-  vline: { width: 1, height: 80, backgroundColor: INK, marginRight: 10 },
   meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },
   metaLeft: { width: 200 },
   metaRow: { flexDirection: 'row', alignItems: 'flex-end', marginBottom: 3 },
@@ -85,7 +84,6 @@ export default function CertificatePdf({ cert, qrDataUrl }: { cert: CertificateR
               <Text style={s.unitEn}>{centre.unitEn}</Text>
             </View>
             <View style={s.brand}>
-              <View style={s.vline} />
               {/* eslint-disable-next-line jsx-a11y/alt-text */}
               <Image src={pub('/logos/pdf/bharatx-labs.png')} style={{ width: 120, height: 80 }} />
             </View>

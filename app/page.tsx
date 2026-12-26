@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { QRCodeSVG } from 'qrcode.react';
 import { site } from '@/lib/site';
 import { flagship } from '@/lib/data/courses';
 import { modules, totalHours } from '@/lib/data/curriculum';
@@ -7,6 +8,7 @@ import { homeFaqs } from '@/lib/data/content';
 import Catalogue from '@/components/Catalogue';
 import Faq from '@/components/Faq';
 import Certificate from '@/components/Certificate';
+import HeroVisual from '@/components/HeroVisual';
 import EnquiryForm from '@/components/EnquiryForm';
 
 const services = [
@@ -16,6 +18,12 @@ const services = [
   ['Workforce Transformation', 'Role-wise AI upskilling for your teams, from leadership briefings to hands-on bootcamps, linked to the Academy.'],
 ];
 
+const support = [
+  ['Handholding', 'Faculty guidance, practical sessions and project support.'],
+  ['Certification', 'Issued jointly with NSIC after your project and final test, and verifiable by QR code.'],
+  ['Career readiness', 'Resume and interview preparation.'],
+];
+
 export default function HomePage() {
   return (
     <>
@@ -23,7 +31,7 @@ export default function HomePage() {
       <section className="hero" style={{ paddingTop: 72, paddingBottom: 96 }}>
         <div className="container split split--center" style={{ gap: 56 }}>
           <div className="grow">
-            <div className="row" style={{ display: 'inline-flex', gap: 12, marginBottom: 28, padding: '10px 20px 10px 10px', border: '2px solid var(--accent)', borderRadius: 999 }}>
+            <div className="row" style={{ display: 'inline-flex', gap: 12, marginBottom: 28, padding: '10px 20px 10px 10px', border: '2px solid var(--accent)', borderRadius: 32 }}>
               <span className="partner-bar__logos" style={{ borderRadius: 999, padding: '6px 14px' }}>
                 <Image src="/logos/nsic.png" alt="NSIC" width={23} height={34} style={{ height: 34, width: 'auto' }} />
                 <Image src="/logos/msme.png" alt="Ministry of MSME" width={68} height={30} style={{ height: 30, width: 'auto' }} />
@@ -38,23 +46,61 @@ export default function HomePage() {
               <Link href="/academy" className="btn btn--ghost">Browse certification courses</Link>
             </div>
           </div>
-          <div className="side card card--panel" style={{ borderRadius: 20, padding: 28, display: 'flex', flexDirection: 'column', gap: 18 }}>
-            <div className="row" style={{ justifyContent: 'space-between' }}>
-              <span className="eyebrow" style={{ margin: 0, color: 'var(--on-dark-3)', fontSize: 12 }}>Flagship program · with NSIC</span>
-              <span className="chip chip--live">Enrolling now</span>
+          <div className="side" style={{ flexBasis: 460 }}><HeroVisual /></div>
+        </div>
+        <div className="container">
+          <div className="card card--panel flagship">
+            <div>
+              <div className="row" style={{ marginBottom: 14 }}>
+                <span className="chip chip--live">Enrolling now</span>
+                <span className="small" style={{ color: 'var(--on-dark-2)' }}>Flagship program with NSIC</span>
+              </div>
+              <h2 className="h3" style={{ fontSize: 26 }}>{flagship.title}</h2>
+              <p style={{ margin: '14px 0 20px' }}>
+                Classroom training at NSIC Technical Services Centre, Okhla Phase III, New Delhi. Lead faculty: {flagship.faculty}. Next batch starts [START DATE].
+                Certificate after project submission and test, plus a <strong style={{ color: 'var(--accent)' }}>free AI Resume subscription</strong>.
+              </p>
+              <Link href={`/academy/${flagship.slug}`} className="btn btn--light">View program details</Link>
             </div>
-            <h2 className="h3" style={{ fontSize: 26 }}>{flagship.title}</h2>
-            <div className="grid" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14 }}>
+            <div className="flagship__stats">
               {[['Duration', '40 hours'], ['Batch timing', site.batchTime], ['Batch type', flagship.batchTypes], ['Seats per batch', String(site.seatsPerBatch)]].map(([l, v]) => (
                 <div key={l} className="stat-box" style={{ background: 'var(--ink)' }}><div className="label">{l}</div><div className="value">{v}</div></div>
               ))}
             </div>
-            <p style={{ margin: 0, color: 'var(--on-dark-2)', fontSize: 15 }}>
-              Classroom training at NSIC Technical Services Centre, Okhla Phase III, New Delhi. Lead faculty: {flagship.faculty}. Next batch starts [START DATE].
-              Certificate after project submission and test, plus a <strong style={{ color: 'var(--accent)' }}>free AI Resume subscription</strong>.
-            </p>
-            <Link href={`/academy/${flagship.slug}`} className="btn btn--light btn--block">View program details</Link>
           </div>
+        </div>
+      </section>
+
+      {/* Learner support & vision. Partnership wording must match the signed NSIC agreement. */}
+      <section className="section section--white" aria-labelledby="support-heading">
+        <div className="container">
+          <div className="split split--center" style={{ marginBottom: 56 }}>
+            <div className="side" style={{ flexBasis: 400 }}>
+              <p className="eyebrow">Training with NSIC</p>
+              <h2 id="support-heading" className="h2">Learn AI with hands-on support. Earn a certificate issued jointly with NSIC.</h2>
+              <p className="lead" style={{ fontSize: 18, marginBottom: 28 }}>{site.legalName} delivers classroom AI training with NSIC, a Government of India Enterprise. We guide you from your first lesson to your final project.</p>
+              <Link href="/batches" className="btn btn--ink">See upcoming batches</Link>
+            </div>
+            <div className="grow" style={{ flexBasis: 480 }}>
+              <div className="cert-stage">
+                <div className="cert-stage__sheet"><Certificate /></div>
+                <Link href="/verify" className="cert-stage__verify">
+                  <QRCodeSVG value={`${site.url}/verify`} size={68} level="M" />
+                  <span><strong>Verify a certificate</strong><span>Sample shown. Scan or click to check a real one.</span></span>
+                </Link>
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-260">
+            {support.map(([h, p]) => (
+              <div key={h} className="card card--paper" style={{ padding: 28 }}><h3>{h}</h3><p>{p}</p></div>
+            ))}
+          </div>
+          <div className="card card--dark" style={{ marginTop: 20, padding: 28 }}>
+            <h3>Our vision</h3>
+            <p style={{ fontSize: 18 }}>We share the national goal of a developed India by 2047, and aim to help build the AI skills it needs.</p>
+          </div>
+          <p className="small" style={{ margin: '16px 0 0' }}>{site.name} is an independent organisation, not affiliated with or endorsed by the IndiaAI Mission.</p>
         </div>
       </section>
 
@@ -113,7 +159,7 @@ export default function HomePage() {
                 <div><div className="stat-num">{totalHours}</div><div className="small" style={{ color: 'var(--on-dark-2)' }}>Hours of training</div></div>
               </div>
             </div>
-            <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', columnGap: 32 }}>
+            <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))', columnGap: 32 }}>
               {modules.map(([t, h], i) => (
                 <li key={t} style={{ display: 'flex', alignItems: 'baseline', gap: 14, padding: '14px 0', borderBottom: '1px solid var(--panel-line)' }}>
                   <span className="mono" style={{ fontSize: 13, color: 'var(--on-dark-3)', minWidth: 24 }}>{String(i + 1).padStart(2, '0')}</span>
