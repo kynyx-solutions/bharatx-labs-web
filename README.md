@@ -31,6 +31,7 @@ and a change history. The design and the reasons behind it: [part one](docs/admi
 - Blog posts are stored as the parts listed in `lib/post-doc.ts`; anything else is dropped. Photos for the public site are at `/media/<id>`.
 - Page titles and descriptions: defaults in `lib/data/pages.ts`, own texts from the admin. A new public page needs a line there and `pageMetadata()`.
 - Texts, photos and lists of the public pages: the parts of each page and its starting texts are in `lib/content/pages.ts`, the kinds of fields and their checks in `lib/content/fields.ts`, drafts and versions in `lib/server/content.ts`. A page not yet published from the admin shows its starting text. A new field needs a line in `pages.ts` and its place in the page.
+- **Publish:** saving in the admin changes only the admin's copy. The website's copy is `live_items` (courses, batches, posts, Google texts) and `page_content.live`. It changes only through the Publish page (`lib/server/publish.ts`). Public queries must read `shown('courses')` and so on from `lib/server/live.ts`, never the table itself.
 - Every admin page, action and download must call `requireAdmin()`. A layout alone does not protect the pages inside it.
 - Forgotten password: run `npm run admin -- <email>` on the server to set a new one.
 

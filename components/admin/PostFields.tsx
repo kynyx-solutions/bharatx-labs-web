@@ -30,8 +30,8 @@ export function PublishFields({ state, at }: { state: 'draft' | 'scheduled' | 'p
       <label className="field">Show on the website
         <select className="input" name="when" value={when} onChange={(e) => setWhen(e.target.value)}>
           <option value="draft">No, keep it as a draft</option>
-          <option value="now">{state === 'published' ? 'Yes, it is published' : 'Yes, publish now'}</option>
-          <option value="date">{state === 'published' ? 'Yes, with another date' : 'On a date and time'}</option>
+          <option value="now">{state === 'published' ? 'Yes, it is visible' : 'Yes, with the next Publish'}</option>
+          <option value="date">{state === 'published' ? 'Yes, with another date' : 'From a date and time, once published'}</option>
         </select>
       </label>
       {when === 'date' && <label className="field">Date and time (India)<input className="input" type="datetime-local" name="publish_at" defaultValue={at} required /></label>}

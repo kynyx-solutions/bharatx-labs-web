@@ -23,11 +23,11 @@ export function ActionForm({ action, children, className = 'form-grid' }: { acti
   );
 }
 
-export function Submit({ children, tone = 'ink', small, confirm }: { children: React.ReactNode; tone?: 'ink' | 'accent' | 'danger' | 'plain'; small?: boolean; confirm?: string }) {
+export function Submit({ children, tone = 'ink', small, confirm, disabled, busy = 'Saving…' }: { children: React.ReactNode; tone?: 'ink' | 'accent' | 'danger' | 'plain'; small?: boolean; confirm?: string; disabled?: boolean; busy?: string }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={`btn btn--${tone}${small ? ' btn--sm' : ''}`} style={{ justifySelf: 'start' }} disabled={pending} onClick={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}>
-      {pending ? 'Saving…' : children}
+    <button type="submit" className={`btn btn--${tone}${small ? ' btn--sm' : ''}`} style={{ justifySelf: 'start' }} disabled={pending || disabled} onClick={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}>
+      {pending ? busy : children}
     </button>
   );
 }

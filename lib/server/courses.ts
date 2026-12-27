@@ -4,6 +4,7 @@ import { categories, levels, type Course, type CourseDetails } from '@/lib/data/
 import type { CourseStatus } from '@/lib/labels';
 import { audit, diff, type Admin } from './audit';
 import { readSeo } from './seo';
+import { shown } from './live';
 import { chooseSlug, forgetSlugs, keepOldSlug } from './slugs';
 import { deleteUnusedFiles, hasFile, savePublicPhoto } from './files';
 import { amount, text, today, UserError, whole, pick, isUuid } from './util';
@@ -15,8 +16,8 @@ export const photoUrl = (id: string | null) => (id ? `/media/${id}` : null);
 
 const FIELDS = `c.id, c.slug, c.title, c.cat, c.level, c.days, c.hours, c.blurb, c.fee, c.details, c.status, c.published_at, c.flagship, c.photo_id, c.key, c.seo_title, c.seo_description`;
 /** Start date and fee of the next batch a visitor can still join. */
-const NEXT = `left join lateral (
-  select b.start_date, b.fee from batches b
+const next = () => `left join lateral (
+  select b.start_date, b.fee from ${shown('batches')} b
   where b.course_id = c.id and b.status = 'open' and b.start_date >= $1
     and b.seats > (select count(*) from enrollments e where e.batch_id = b.id and e.status in ('confirmed', 'completed', 'not_passed'))
   order by b.start_date limit 1) n on true`;
@@ -28,7 +29,7 @@ const toPublic = (r: CourseRow & { next_start: string | null; next_fee: number |
 });
 const publicRows = cache(() =>
   rows<CourseRow & { next_start: string | null; next_fee: number | null }>(
-    `select ${FIELDS}, n.start_date next_start, n.fee next_fee from courses c ${NEXT} where c.status = 'published' order by c.position, c.created_at`, [today()],
+    `select ${FIELDS}, n.start_date next_start, n.fee next_fee from ${shown('courses')} c ${next()} where c.status = 'published' order by c.position, c.created_at`, [today()],
   ));
 
 /** Published courses without their long details, which keeps the page data small. The flagship program is not in this list. */

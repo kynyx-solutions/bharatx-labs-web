@@ -6,11 +6,14 @@ import { site } from '@/lib/site';
 import { withSite } from '@/lib/seo';
 import { audit, diff, type Admin } from './audit';
 import { hasFile, savePublicPhoto, sweepPhotos } from './files';
-import { getSetting, setSetting } from './settings';
+import { shown } from './live';
+import { setSetting } from './settings';
 import { text, UserError } from './util';
 
 export type PageSeo = { path: string; title: string; description: string; image_id: string | null };
-export const allPageSeo = cache(() => rows<PageSeo>('select * from seo_pages'));
+const publicPageSeo = cache(() => rows<PageSeo>(`select * from ${shown('seo_pages')} s`));
+/** For the admin: as last saved. */
+export const allPageSeo = () => rows<PageSeo>('select * from seo_pages');
 
 /** Title, description, own address and share picture, for Google and for links shared on WhatsApp or social media. */
 export function buildMetadata(o: { path: string; title: string; description: string; image?: string | null; article?: { published: Date; modified: Date; author: string } }): Metadata {
@@ -26,7 +29,7 @@ export function buildMetadata(o: { path: string; title: string; description: str
 /** For the pages listed in lib/data/pages.ts. */
 export async function pageMetadata(path: string) {
   const page = sitePages.find((p) => p.path === path)!;
-  const own = (await allPageSeo()).find((p) => p.path === path);
+  const own = (await publicPageSeo()).find((p) => p.path === path);
   return buildMetadata({ path, title: own?.title || page.title, description: own?.description || page.description, image: own?.image_id && `/media/${own.image_id}` });
 }
 
@@ -49,10 +52,13 @@ export async function savePageSeo(admin: Admin, path: string, form: FormData) {
 }
 
 /** Codes for Google Search Console and Google Analytics. */
-export const siteCodes = cache(async () => {
-  const [verification, analytics] = await Promise.all([getSetting('google_verification'), getSetting('google_analytics')]);
-  return { verification: verification ?? '', analytics: analytics ?? '' };
-});
+async function readCodes(from: string) {
+  const all = new Map((await rows<{ key: string; value: string }>(`select key, value from ${from} s where key in ('google_verification', 'google_analytics')`)).map((r) => [r.key, r.value]));
+  return { verification: all.get('google_verification') ?? '', analytics: all.get('google_analytics') ?? '' };
+}
+export const siteCodes = cache(() => readCodes(shown('settings')));
+/** For the admin: as last saved. */
+export const savedCodes = () => readCodes('settings');
 
 export async function saveSiteCodes(admin: Admin, form: FormData) {
   const typed = text(form.get('verification'), 400);
@@ -60,7 +66,7 @@ export async function saveSiteCodes(admin: Admin, form: FormData) {
   const analytics = text(form.get('analytics'), 40).toUpperCase();
   if (verification && !/^[\w-]{20,100}$/.test(verification)) throw new UserError('This is not a Search Console code. Choose “HTML tag” in Search Console and copy what it shows.');
   if (analytics && !/^G-[A-Z0-9]{4,20}$/.test(analytics)) throw new UserError('An Analytics ID starts with G-, for example G-AB12CD34EF.');
-  const before = await siteCodes();
+  const before = await savedCodes();
   await transaction(async (tx) => {
     await setSetting('google_verification', verification, tx);
     await setSetting('google_analytics', analytics, tx);

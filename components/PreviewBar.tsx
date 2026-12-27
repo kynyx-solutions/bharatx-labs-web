@@ -8,9 +8,9 @@ export default function PreviewBar({ pages }: { pages: { id: string; path: strin
   const page = pages.find((p) => p.path === path);
   return (
     <div className="preview-bar" role="status">
-      <strong>Preview of your drafts</strong>
-      <span>Visitors do not see these changes yet.</span>
-      <a href={`/admin/preview/website?leave=${page?.id ?? 'list'}`}>{page ? 'Back to editing' : 'Leave the preview'}</a>
+      <strong>Preview of your saved changes</strong>
+      <span>Visitors do not see them until you publish.</span>
+      <a href={`/admin/preview/website?leave=${page?.id ?? 'publish'}`}>{page ? 'Back to editing' : 'Leave the preview'}</a>
     </div>
   );
 }

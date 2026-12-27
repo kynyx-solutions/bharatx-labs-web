@@ -30,5 +30,6 @@ for (const [name, phone, batchId, status, grade, paid] of people) {
   const e = await one<{ id: string }>(`insert into enrollments (student_id, batch_id, status, grade, fee) select $1, id, $3, $4, fee from batches where id = $2 returning id`, [s!.id, batchId, status, grade]);
   if (paid !== '0') await db.query(`insert into payments (enrollment_id, amount, paid_on, method) values ($1, $2, $3, 'UPI')`, [e!.id, paid, day(-1)]);
 }
+await (await import('../lib/server/live')).copyToLive(db);
 console.log('Demo data added.');
 process.exit(0);

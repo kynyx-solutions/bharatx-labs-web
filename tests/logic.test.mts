@@ -14,7 +14,7 @@ url.pathname = '/bharatx_test';
 process.env.DATABASE_URL = url.href;
 delete process.env.SMTP_HOST;
 
-type Mods = { db: typeof import('../lib/db'); auth: typeof import('../lib/server/auth'); leads: typeof import('../lib/server/leads'); courses: typeof import('../lib/server/courses'); batches: typeof import('../lib/server/batches'); students: typeof import('../lib/server/students'); certs: typeof import('../lib/server/certs'); util: typeof import('../lib/server/util'); otp: typeof import('../lib/otp'); csv: typeof import('../lib/server/csv'); files: typeof import('../lib/server/files'); reports: typeof import('../lib/server/reports'); posts: typeof import('../lib/server/posts'); slugs: typeof import('../lib/server/slugs'); seo: typeof import('../lib/server/seo') };
+type Mods = { db: typeof import('../lib/db'); auth: typeof import('../lib/server/auth'); leads: typeof import('../lib/server/leads'); courses: typeof import('../lib/server/courses'); batches: typeof import('../lib/server/batches'); students: typeof import('../lib/server/students'); certs: typeof import('../lib/server/certs'); util: typeof import('../lib/server/util'); otp: typeof import('../lib/otp'); csv: typeof import('../lib/server/csv'); files: typeof import('../lib/server/files'); reports: typeof import('../lib/server/reports'); posts: typeof import('../lib/server/posts'); slugs: typeof import('../lib/server/slugs'); seo: typeof import('../lib/server/seo'); pub: typeof import('../lib/server/publish') };
 let m: Mods;
 let admin: { id: string; email: string };
 const day = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
@@ -29,14 +29,16 @@ before(async () => {
   await c.query('drop schema public cascade; create schema public');
   await c.end();
   await migrate(url.href);
-  m = { db: await import('../lib/db'), auth: await import('../lib/server/auth'), leads: await import('../lib/server/leads'), courses: await import('../lib/server/courses'), batches: await import('../lib/server/batches'), students: await import('../lib/server/students'), certs: await import('../lib/server/certs'), util: await import('../lib/server/util'), otp: await import('../lib/otp'), csv: await import('../lib/server/csv'), files: await import('../lib/server/files'), reports: await import('../lib/server/reports'), posts: await import('../lib/server/posts'), slugs: await import('../lib/server/slugs'), seo: await import('../lib/server/seo') };
+  m = { db: await import('../lib/db'), auth: await import('../lib/server/auth'), leads: await import('../lib/server/leads'), courses: await import('../lib/server/courses'), batches: await import('../lib/server/batches'), students: await import('../lib/server/students'), certs: await import('../lib/server/certs'), util: await import('../lib/server/util'), otp: await import('../lib/otp'), csv: await import('../lib/server/csv'), files: await import('../lib/server/files'), reports: await import('../lib/server/reports'), posts: await import('../lib/server/posts'), slugs: await import('../lib/server/slugs'), seo: await import('../lib/server/seo'), pub: await import('../lib/server/publish') };
   const { hashPassword } = await import('../lib/server/passwords.mjs');
   admin = (await m.db.one<{ id: string; email: string }>('insert into admins (email, password_hash) values ($1, $2) returning id, email', ['a@example.com', await hashPassword('correct horse battery')]))!;
 });
 after(() => (globalThis as unknown as { __pool: pg.Pool }).__pool.end());
 
+const publish = () => m.pub.publishSite(admin);
 const batch = async (o: Record<string, string> = {}, slug = 'python-for-ai-beginners') =>
   m.batches.saveBatch(admin, null, fd({ course_id: (await m.db.one<{ id: string }>('select id from courses where slug = $1', [slug]))!.id, type: 'Regular', start_date: day(5), end_date: day(25), class_time: '10 AM', centre_id: 'okhla', fee: '5000', seats: '2', status: 'open', ...o }));
+const openBatch = async (...a: Parameters<typeof batch>) => { const id = await batch(...a); await publish(); return id; };
 const seat = (batchId: string, name: string, phone: string, extra: Record<string, string | File> = {}) => m.students.requestSeat(fd({ batchId, name, guardianName: 'Parent', phone, email: `${phone}@example.com`, photo: png(name), ...extra }));
 const enrollment = async (regNo: string) => (await m.db.one<{ id: string; student_id: string; status: string }>('select id, student_id, status from enrollments where reg_no = $1', [regNo]))!;
 const set = (id: string, status: string, grade = '') => m.students.updateEnrollment(admin, id, fd({ status, fee: '5000', grade, conduct: 'Good' }));
@@ -99,7 +101,7 @@ test('courses: address is fixed once published, and used courses cannot be delet
 
 test('seats: only confirmed students count, and the last seat goes to one person', async () => {
   await fails(batch({ fee: '', start_date: '' }), /start date/);
-  const b = await batch({ seats: '1' });
+  const b = await openBatch({ seats: '1' });
   const left = async () => (await m.batches.publicBatches()).find((x) => x.id === b)!.seatsLeft;
   const [one, two] = [await enrollment(await seat(b, 'One', '9100000001')), await enrollment(await seat(b, 'Two', '9100000002'))];
   assert.equal(await left(), 1);
@@ -112,7 +114,7 @@ test('seats: only confirmed students count, and the last seat goes to one person
 });
 
 test('the public form never overwrites an existing student', async () => {
-  const [a, b] = [await batch(), await batch()];
+  const [a, b] = [await openBatch(), await openBatch()];
   const first = await enrollment(await seat(a, 'Same Person', '9200000001'));
   assert.equal(await seat(a, 'Same Person', '9200000001'), (await m.db.one<{ reg_no: string }>('select reg_no from enrollments where id = $1', [first.id]))!.reg_no);
   const second = await enrollment(await seat(b, 'same person', '9200000001', { guardianName: 'Someone Else' }));
@@ -126,7 +128,7 @@ test('the public form never overwrites an existing student', async () => {
 });
 
 test('certificates: numbers, serials, correction, cancelling and erasing', async () => {
-  const b = await batch({ start_date: day(2), end_date: day(3), seats: '5' });
+  const b = await openBatch({ start_date: day(2), end_date: day(3), seats: '5' });
   const people = [];
   for (const [name, phone] of [['Asha Rao', '9300000001'], ['Bina Das', '9300000002']]) people.push(await enrollment(await seat(b, name, phone)));
   await fails(set(people[0].id, 'completed'), /grade/);
@@ -174,7 +176,7 @@ test('certificates: numbers, serials, correction, cancelling and erasing', async
 });
 
 test('payments add up and cannot be in the future', async () => {
-  const e = await enrollment(await seat(await batch(), 'Payer', '9400000001'));
+  const e = await enrollment(await seat(await openBatch(), 'Payer', '9400000001'));
   const pay = (amount: string, paid_on = day(-1)) => m.students.addPayment(admin, e.id, fd({ amount, paid_on, method: 'UPI' }));
   await pay('1,500.50');
   await pay('500');
@@ -295,7 +297,7 @@ test('posts: the example articles are complete, stay drafts and link to pages th
 });
 
 test('posts: drafts and scheduled posts are not public, and an empty post cannot be published', async () => {
-  const seen = async (slug: string) => Boolean(await m.posts.publicPost(slug));
+  const seen = async (slug: string) => { await publish(); return Boolean(await m.posts.publicPost(slug)); };
   await fails(m.posts.savePost(admin, null, post({ when: 'now', body: article('  ') })), /Write the article/);
   await fails(m.posts.savePost(admin, null, post({ when: 'now', excerpt: '' })), /summary/);
   const id = await m.posts.savePost(admin, null, post());
@@ -317,21 +319,22 @@ test('posts: drafts and scheduled posts are not public, and an empty post cannot
   await m.posts.deletePost(admin, id);
 });
 
+const moved = async (...a: Parameters<typeof m.slugs.movedTo>) => { await publish(); return m.slugs.movedTo(...a); };
 test('a changed address forwards, and forwarding ends when the page is hidden or the address is used again', async () => {
   const id = await m.posts.savePost(admin, null, post({ title: 'Old Name', when: 'now' }));
   await m.posts.savePost(admin, id, post({ title: 'Old Name', when: 'now', slug: 'New Name!' }));
   await m.posts.savePost(admin, id, post({ title: 'Old Name', when: 'now', slug: 'newest' }));
-  assert.equal((await m.slugs.movedTo('post', 'old-name'))!.slug, 'newest');
-  assert.equal((await m.slugs.movedTo('post', 'new-name'))!.slug, 'newest');
+  assert.equal((await moved('post', 'old-name'))!.slug, 'newest');
+  assert.equal((await moved('post', 'new-name'))!.slug, 'newest');
   await m.posts.setPostStatus(admin, id, 'draft');
-  assert.equal(await m.slugs.movedTo('post', 'old-name'), null);
+  assert.equal(await moved('post', 'old-name'), null);
   await m.posts.setPostStatus(admin, id, 'published');
   await m.posts.savePost(admin, id, post({ title: 'Old Name', when: 'now', slug: 'old-name' }));
-  assert.equal(await m.slugs.movedTo('post', 'old-name'), null, 'a page never forwards to itself');
+  assert.equal(await moved('post', 'old-name'), null, 'a page never forwards to itself');
   const other = await m.posts.savePost(admin, null, post({ title: 'Other', when: 'now' }));
   await fails(m.posts.savePost(admin, other, post({ title: 'Other', when: 'now', slug: 'old-name' })), /already in use/);
   await m.posts.deletePost(admin, id);
-  assert.equal(await m.slugs.movedTo('post', 'newest'), null);
+  assert.equal(await moved('post', 'newest'), null);
 
   const course = fd({ title: 'Address Course', blurb: 'b', cat: 'found', level: 'Beginner', days: '3', hours: '6', plan: '[]' });
   const c = await m.courses.saveCourse(admin, null, course);
@@ -340,7 +343,7 @@ test('a changed address forwards, and forwarding ends when the page is hidden or
   await m.courses.setCourseStatus(admin, c, 'published');
   course.set('slug', 'moved-course');
   await m.courses.saveCourse(admin, c, course);
-  assert.equal((await m.slugs.movedTo('course', 'address-course'))!.slug, 'moved-course');
+  assert.equal((await moved('course', 'address-course'))!.slug, 'moved-course');
   assert.equal((await m.courses.publicCourse('moved-course'))!.key, 'address-course');
 });
 
@@ -359,10 +362,56 @@ test('blog photos are public, and unused ones are removed after a week', async (
 test('page texts for Google: own words, else the normal ones, and codes are checked', async () => {
   assert.match(String((await m.seo.pageMetadata('/about')).description), /practical AI systems/);
   await m.seo.savePageSeo(admin, '/about', fd({ seo_title: 'Who we are', seo_description: 'Own words' }));
+  assert.match(String((await m.seo.pageMetadata('/about')).description), /practical AI systems/, 'saving alone changes nothing');
+  await publish();
   const meta = await m.seo.pageMetadata('/about');
   assert.deepEqual([meta.title, meta.description, meta.alternates!.canonical], [{ absolute: 'Who we are | BharatX Labs' }, 'Own words', '/about']);
   await fails(m.seo.savePageSeo(admin, '/nope', fd({})), /does not exist/);
   await fails(m.seo.saveSiteCodes(admin, fd({ verification: '', analytics: `G-1');alert(1)//` })), /starts with G-/);
   await m.seo.saveSiteCodes(admin, fd({ verification: '<meta name="google-site-verification" content="abcdefghijklmnopqrstuvwxyz123" />', analytics: 'g-ab12cd34' }));
+  assert.equal((await m.seo.siteCodes()).analytics, '');
+  await publish();
   assert.deepEqual(await m.seo.siteCodes(), { verification: 'abcdefghijklmnopqrstuvwxyz123', analytics: 'G-AB12CD34' });
+});
+
+test('courses and batches reach the website only with Publish, all together', async () => {
+  await publish();
+  const form = (o: Record<string, string | File> = {}) => fd({ title: 'Two Copies', blurb: 'b', cat: 'found', level: 'Beginner', days: '3', hours: '6', plan: '[]', fee: '1000', ...o });
+  const id = await m.courses.saveCourse(admin, null, form({ photo: png('live') }));
+  assert.deepEqual(await m.pub.waiting(), [], 'a draft is not waiting for anything');
+  await m.courses.setCourseStatus(admin, id, 'published');
+  const b = await batch({ fee: '1000' }, 'two-copies');
+  assert.equal(await m.courses.publicCourse('two-copies'), null);
+  await fails(seat(b, 'Early', '9400000001'), /no longer open/);
+  assert.deepEqual((await m.pub.waiting()).map((c) => [c.group, c.what]).sort(), [['Batch', 'New'], ['Course', 'New']]);
+  assert.equal(await publish(), 2);
+  assert.equal((await m.courses.publicCourse('two-copies'))!.fee, 1000);
+
+  // A higher fee and a new photo, saved only: visitors keep the old ones, and pay the fee they saw.
+  const old = (await m.courses.getCourseRow(id))!.photo_id!;
+  await m.courses.saveCourse(admin, id, form({ title: 'New name', fee: '3000', photo: png('next') }));
+  await m.batches.saveBatch(admin, b, fd({ course_id: id, type: 'Regular', start_date: day(5), end_date: day(25), class_time: '10 AM', centre_id: 'okhla', fee: '3000', seats: '2', status: 'open' }));
+  const course = (await m.courses.publicCourse('two-copies'))!;
+  assert.deepEqual([course.title, course.fee, course.photo], ['Two Copies', 1000, `/media/${old}`]);
+  assert.ok(await m.files.getPublicPhoto(old), 'the photo on the website stays');
+  const reg = await seat(b, 'Payer', '9400000002');
+  assert.equal((await m.db.one<{ fee: number }>('select fee from enrollments where reg_no = $1', [reg]))!.fee, 1000);
+  const change = (await m.pub.waiting()).find((c) => c.kind === 'courses')!;
+  assert.deepEqual([change.what, [...change.parts].sort()], ['Changed', ['fee', 'photo', 'title']]);
+  await publish();
+  assert.equal((await m.batches.publicBatches()).find((x) => x.id === b)!.fee, 3000);
+  assert.deepEqual(await m.pub.waiting(), []);
+  assert.equal(await publish(), 0);
+
+  // Seats are counted at once. Moving courses is one change.
+  assert.equal((await m.batches.publicBatches()).find((x) => x.id === b)!.seatsLeft, 2);
+  await set((await enrollment(reg)).id, 'confirmed');
+  assert.equal((await m.batches.publicBatches()).find((x) => x.id === b)!.seatsLeft, 1);
+  const ids = (await m.courses.listCourses()).filter((c) => !c.flagship).map((c) => c.id);
+  const first = (await m.courses.publicCourses())[0].slug;
+  await m.courses.saveCourseOrder(admin, JSON.stringify([...ids].reverse()));
+  assert.deepEqual((await m.pub.waiting()).map((c) => c.name), ['Order of the courses']);
+  assert.equal((await m.courses.publicCourses())[0].slug, first);
+  await publish();
+  assert.notEqual((await m.courses.publicCourses())[0].slug, first);
 });

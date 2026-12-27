@@ -17,6 +17,7 @@ import { clientIp } from '@/lib/server/limits';
 import { mailReady, sendMail } from '@/lib/server/mail';
 import * as posts from '@/lib/server/posts';
 import * as seo from '@/lib/server/seo';
+import * as publishing from '@/lib/server/publish';
 import { alertEmail, setSetting } from '@/lib/server/settings';
 import * as students from '@/lib/server/students';
 import { isEmail, text, today, UserError, whole } from '@/lib/server/util';
@@ -38,7 +39,13 @@ async function attempt(work: () => Promise<Result>): Promise<State> {
   return result;
 }
 
-/** Every action except login goes through here: no admin, no action. `site` also refreshes the public pages. */
+/** After saving something the website shows. It gets there only through `publishSite`. */
+const SAVED = 'Saved. It goes on the website when you publish.';
+
+/**
+ * Every action except login goes through here: no admin, no action. `site` also refreshes the public pages, for Publish and
+ * for the seats that are left.
+ */
 async function asAdmin(work: (admin: Admin) => Promise<Result>, site = false): Promise<State> {
   const admin = await requireAdmin();
   return attempt(async () => {
@@ -106,23 +113,23 @@ export async function deletePayment(id: string) {
 /* Courses and batches */
 
 export async function saveCourse(id: string | null, _: State, form: FormData) {
-  return asAdmin(async (a) => { const saved = await courses.saveCourse(a, id, form); return id ? { ok: 'Saved.' } : { go: `/admin/courses/${saved}` }; }, true);
+  return asAdmin(async (a) => { const saved = await courses.saveCourse(a, id, form); return id ? { ok: SAVED } : { go: `/admin/courses/${saved}` }; });
 }
 export async function setCourseStatus(id: string, status: CourseStatus) {
-  return asAdmin(async (a) => { await courses.setCourseStatus(a, id, status); return {}; }, true);
+  return asAdmin(async (a) => { await courses.setCourseStatus(a, id, status); return {}; });
 }
 /** `stay`: used in the list, which simply loses the row. */
 export async function deleteCourse(id: string, stay: boolean) {
-  return asAdmin(async (a) => { await courses.deleteCourse(a, id); return stay ? {} : { go: '/admin/courses' }; }, true);
+  return asAdmin(async (a) => { await courses.deleteCourse(a, id); return stay ? {} : { go: '/admin/courses' }; });
 }
 export async function saveCourseOrder(_: State, form: FormData) {
-  return asAdmin(async (a) => { await courses.saveCourseOrder(a, form.get('ids')); return { ok: 'Order saved. The website shows it within a minute.' }; }, true);
+  return asAdmin(async (a) => { await courses.saveCourseOrder(a, form.get('ids')); return { ok: 'Order saved. It goes on the website when you publish.' }; });
 }
 export async function saveBatch(id: string | null, _: State, form: FormData) {
-  return asAdmin(async (a) => { const saved = await batches.saveBatch(a, id, form); return id ? { ok: 'Saved.' } : { go: `/admin/batches/${saved}` }; }, true);
+  return asAdmin(async (a) => { const saved = await batches.saveBatch(a, id, form); return id ? { ok: SAVED } : { go: `/admin/batches/${saved}` }; });
 }
 export async function deleteBatch(id: string) {
-  return asAdmin(async (a) => { await batches.deleteBatch(a, id); return { go: '/admin/batches' }; }, true);
+  return asAdmin(async (a) => { await batches.deleteBatch(a, id); return { go: '/admin/batches' }; });
 }
 export async function saveResults(batchId: string, _: State, form: FormData) {
   return asAdmin(async (a) => { await students.saveResults(a, batchId, form); return { ok: 'Results saved.' }; }, true);
@@ -131,13 +138,13 @@ export async function saveResults(batchId: string, _: State, form: FormData) {
 /* Blog */
 
 export async function savePost(id: string | null, _: State, form: FormData) {
-  return asAdmin(async (a) => { const saved = await posts.savePost(a, id, form); return id ? { ok: 'Saved.' } : { go: `/admin/blog/${saved}` }; }, true);
+  return asAdmin(async (a) => { const saved = await posts.savePost(a, id, form); return id ? { ok: SAVED } : { go: `/admin/blog/${saved}` }; });
 }
 export async function setPostStatus(id: string, status: 'draft' | 'published') {
-  return asAdmin(async (a) => { await posts.setPostStatus(a, id, status); return {}; }, true);
+  return asAdmin(async (a) => { await posts.setPostStatus(a, id, status); return {}; });
 }
 export async function deletePost(id: string, stay: boolean) {
-  return asAdmin(async (a) => { await posts.deletePost(a, id); return stay ? {} : { go: '/admin/blog' }; }, true);
+  return asAdmin(async (a) => { await posts.deletePost(a, id); return stay ? {} : { go: '/admin/blog' }; });
 }
 /** Called by the editor for a photo inside an article. Returns its address. */
 export async function uploadPhoto(form: FormData): Promise<State> {
@@ -151,12 +158,12 @@ export async function uploadPhoto(form: FormData): Promise<State> {
 
 /* Website texts */
 
-/** `then`: publish for everyone, keep as a draft, or keep and show the preview. */
-export async function savePage(id: string, json: string, base: string, then: 'save' | 'publish' | 'preview'): Promise<State> {
+/** `then`: only save, or save and show the preview. */
+export async function savePage(id: string, json: string, base: string, then: 'save' | 'preview'): Promise<State> {
   return asAdmin(async (a) => {
-    const saved = await pageContent.savePage(a, String(id), String(json), String(base), then === 'publish');
-    return { base: saved, ok: then === 'publish' ? 'Published. The website shows it now.' : 'Draft saved. Visitors do not see it yet.', ...(then === 'preview' && { open: `/admin/preview/website?page=${id}` }) };
-  }, then === 'publish');
+    const saved = await pageContent.savePage(a, String(id), String(json), String(base));
+    return { base: saved, ok: SAVED, ...(then === 'preview' && { open: `/admin/preview/website?page=${id}` }) };
+  });
 }
 export async function restorePage(id: string, version: number | 'start') {
   return asAdmin(async (a) => { await pageContent.restorePage(a, id, version); return { open: `/admin/content/${id}` }; });
@@ -168,10 +175,17 @@ export async function discardDraft(id: string) {
 /* Google */
 
 export async function savePageSeo(path: string, _: State, form: FormData) {
-  return asAdmin(async (a) => { await seo.savePageSeo(a, path, form); return { ok: 'Saved.' }; }, true);
+  return asAdmin(async (a) => { await seo.savePageSeo(a, path, form); return { ok: SAVED }; });
 }
 export async function saveSiteCodes(_: State, form: FormData) {
-  return asAdmin(async (a) => { await seo.saveSiteCodes(a, form); return { ok: 'Saved.' }; }, true);
+  return asAdmin(async (a) => { await seo.saveSiteCodes(a, form); return { ok: SAVED }; });
+}
+
+/* Publish */
+
+/** The only way anything saved in the admin reaches the website. */
+export async function publishSite(_: State) {
+  return asAdmin(async (a) => ({ ok: (await publishing.publishSite(a)) ? 'Published. The website shows all your changes now.' : 'Nothing was waiting.' }), true);
 }
 
 /* Certificates */

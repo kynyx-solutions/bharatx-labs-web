@@ -18,6 +18,7 @@ process.env.DATABASE_URL = url.href;
 type Any = SectionValues<Sections>;
 let c: typeof import('../lib/server/content');
 let d: typeof import('../lib/db');
+let live_: typeof import('../lib/server/publish');
 let files: typeof import('../lib/server/files');
 let admin: { id: string; email: string };
 const ids = Object.keys(pages) as PageId[];
@@ -33,7 +34,7 @@ before(async () => {
   await root.query('create database bharatx_test_content');
   await root.end();
   await migrate(url.href);
-  [c, d, files] = [await import('../lib/server/content'), await import('../lib/db'), await import('../lib/server/files')];
+  [c, d, files, live_] = [await import('../lib/server/content'), await import('../lib/db'), await import('../lib/server/files'), await import('../lib/server/publish')];
   admin = (await d.one<{ id: string; email: string }>(`insert into admins (email, password_hash) values ('a@example.com', 'x') returning id, email`))!;
 });
 after(() => (globalThis as unknown as { __pool: pg.Pool }).__pool.end());
@@ -90,22 +91,24 @@ test('unfinished items are hidden and reported as missing', () => {
 test('a draft stays private until it is published', async () => {
   const v = start('general');
   v.contact.email = 'hello@example.com';
-  const base = await c.savePage(admin, 'general', JSON.stringify(v), '', false);
+  const base = await c.savePage(admin, 'general', JSON.stringify(v), '');
   assert.equal((await live('general')).contact.email, '');
   assert.equal((await c.readContent('general', true) as Any).contact.email, 'hello@example.com');
-  await fails(c.savePage(admin, 'general', JSON.stringify(v), '', false), /another window/);
-  await c.savePage(admin, 'general', JSON.stringify(v), base, true);
+  await fails(c.savePage(admin, 'general', JSON.stringify(v), ''), /another window/);
+  await live_.publishSite(admin);
+  await c.savePage(admin, 'general', JSON.stringify(v), base); // the same form, still open
+  assert.equal(await live_.publishSite(admin), 0, 'saving the same text again leaves nothing to publish');
   assert.equal((await live('general')).contact.email, 'hello@example.com');
   const page = await c.editPage('general');
   assert.deepEqual([page.draft, page.versions.length], [false, 1]);
-  await fails(c.savePage(admin, 'nope', '{}', '', false), /does not exist/);
-  await fails(c.savePage(admin, 'home', '{', '', false), /could not be read/);
+  await fails(c.savePage(admin, 'nope', '{}', ''), /does not exist/);
+  await fails(c.savePage(admin, 'home', '{', ''), /could not be read/);
 });
 
 test('earlier versions come back as a draft, and thirty are kept', async () => {
   const key = Object.entries(sections('contact')).flatMap(([s, x]) => Object.entries(x.fields).filter(([, f]) => f.kind === 'text').map(([f]) => [s, f]))[0];
   let base = '';
-  for (let i = 1; i <= 32; i++) { const v = start('contact'); v[key[0]][key[1]] = `Words ${i}`; base = await c.savePage(admin, 'contact', JSON.stringify(v), base, true); }
+  for (let i = 1; i <= 32; i++) { const v = start('contact'); v[key[0]][key[1]] = `Words ${i}`; base = await c.savePage(admin, 'contact', JSON.stringify(v), base); await live_.publishSite(admin); }
   const { versions } = await c.editPage('contact');
   assert.equal(versions.length, 30);
   await c.restorePage(admin, 'contact', versions[29].id);
@@ -125,10 +128,27 @@ test('photos used by a page or an earlier version are kept', async () => {
   const key = ids.flatMap((p) => Object.entries(sections(p)).flatMap(([s, x]) => Object.entries(x.fields).filter(([, f]) => f.kind === 'photo').map(([f]) => [p, s, f] as const)))[0];
   const v = start(key[0]);
   v[key[1]][key[2]] = { src: `/media/${id}`, alt: 'Class' };
-  const base = await c.savePage(admin, key[0], JSON.stringify(v), '', true);
-  await c.savePage(admin, key[0], JSON.stringify(start(key[0])), base, true);
+  const base = await c.savePage(admin, key[0], JSON.stringify(v), '');
+  await live_.publishSite(admin);
+  await c.savePage(admin, key[0], JSON.stringify(start(key[0])), base);
+  await live_.publishSite(admin);
   await files.sweepPhotos();
   assert.ok(await files.getPublicPhoto(id));
   v[key[1]][key[2]] = { src: '/media/00000000-0000-4000-8000-000000000000', alt: '' };
-  await fails(c.savePage(admin, key[0], JSON.stringify(v), (await c.editPage(key[0])).base, false), /no longer there/);
+  await fails(c.savePage(admin, key[0], JSON.stringify(v), (await c.editPage(key[0])).base), /no longer there/);
+});
+
+test('one unfinished page holds back everything, and nothing is published by halves', async () => {
+  const [page, part, f] = ids.filter((p) => p !== 'general').flatMap((p) => Object.entries(sections(p)).flatMap(([s, x]) => Object.entries(x.fields).filter(([, y]) => y.required).map(([y]) => [p, s, y] as const)))[0];
+  const now = await c.editPage(page);
+  now.values[part][f] = '';
+  await c.savePage(admin, page, JSON.stringify(now.values), now.base);
+  const g = await c.editPage('general');
+  g.values.contact.email = 'second@example.com';
+  await c.savePage(admin, 'general', JSON.stringify(g.values), g.base);
+  await fails(live_.publishSite(admin), /cannot be empty/);
+  assert.equal((await live('general')).contact.email, 'hello@example.com');
+  await c.discardDraft(admin, page);
+  assert.equal(await live_.publishSite(admin), 1);
+  assert.equal((await live('general')).contact.email, 'second@example.com');
 });

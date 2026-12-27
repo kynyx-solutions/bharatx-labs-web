@@ -1,11 +1,14 @@
 import Link from 'next/link';
 import { batchStatuses, courseStatuses, enrollmentStatuses, leadStatuses } from '@/lib/labels';
 
-const words: Record<string, string> = { ...leadStatuses, ...courseStatuses, ...batchStatuses, ...enrollmentStatuses, issued: 'Issued', scheduled: 'Scheduled' };
+const words: Record<string, string> = { ...leadStatuses, ...courseStatuses, ...batchStatuses, ...enrollmentStatuses, published: 'Visible', issued: 'Issued', scheduled: 'Scheduled' };
 const tones: Record<string, string> = {
   scheduled: 'go', new: 'look', pending: 'look', full: 'look', interested: 'go', confirmed: 'go', enrolled: 'solid', completed: 'solid', open: 'solid', published: 'solid', issued: 'solid', spam: 'bad', cancelled: 'bad', not_passed: 'bad',
 };
 export const Badge = ({ status }: { status: string }) => <span className="badge" data-tone={tones[status]}>{words[status] ?? status}</span>;
+
+/** Beside a status: this row has changes for the next Publish. */
+export const Waiting = ({ on }: { on: boolean }) => (on ? <small className="adm-wait">Waiting for Publish</small> : null);
 
 export function Head({ title, sub, back, children }: { title: string; sub?: React.ReactNode; back?: [string, string]; children?: React.ReactNode }) {
   return (

@@ -48,7 +48,8 @@ const UNUSED = `not exists (select 1 from students where photo_id = f.id) and no
   and not exists (select 1 from courses where photo_id = f.id) and not exists (select 1 from seo_pages where image_id = f.id)
   and not exists (select 1 from posts where cover_id = f.id or body::text like '%' || f.id || '%')
   and not exists (select 1 from page_content where draft::text like '%' || f.id || '%' or live::text like '%' || f.id || '%')
-  and not exists (select 1 from page_versions where content::text like '%' || f.id || '%')`;
+  and not exists (select 1 from page_versions where content::text like '%' || f.id || '%')
+  and not exists (select 1 from live_items where data::text like '%' || f.id || '%')`;
 
 /** Removes these files if nothing refers to them any more. */
 export const deleteUnusedFiles = (ids: (string | null)[], on: Db = db) => on.query(`delete from files f where f.id = any($1::uuid[]) and ${UNUSED}`, [ids.filter(Boolean)]);

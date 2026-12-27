@@ -5,6 +5,7 @@ import { audit, diff, type Admin } from './audit';
 import { getBatch, SEATED, type BatchRow } from './batches';
 import { deleteUnusedFiles, hasFile, savePhoto } from './files';
 import { allow } from './limits';
+import { liveRows } from './live';
 import { sendAlert } from './mail';
 import { TRAP } from './leads';
 import { amount, dateOrNull, isEmail, isPhone, isUuid, normalizePhone, pick, text, today, UserError } from './util';
@@ -219,6 +220,9 @@ export async function requestSeat(form: FormData) {
   const saved = await transaction(async (tx) => {
     const batch = await lockBatch(batchId, tx);
     if (batch.status !== 'open' || batch.start_date! < today()) throw new UserError('This batch is no longer open. Choose another one.');
+    // The visitor must have seen this batch, and pays the fee shown there.
+    const seen = await one<{ status: string; fee: number | null }>(`select b.status, b.fee from ${liveRows('batches')} b where b.id = $1`, [batchId], tx);
+    if (seen?.status !== 'open') throw new UserError('This batch is no longer open. Choose another one.');
     const found = await one<Student>('select * from students where erased_at is null and phone = $1 and lower(email) = $2 and lower(name) = lower($3) order by created_at limit 1 for update', [s.phone, s.email, s.name], tx);
     const earlier = found && (await one<{ id: string; reg_no: string; status: string }>('select id, reg_no, status from enrollments where student_id = $1 and batch_id = $2', [found.id, batchId], tx));
     if (earlier && earlier.status !== 'cancelled') return { regNo: earlier.reg_no, studentId: found.id, enrollmentId: earlier.id, title: batch.title, isNew: false };
@@ -235,7 +239,7 @@ export async function requestSeat(form: FormData) {
     }
     const e = earlier
       ? await one<{ id: string; reg_no: string }>(`update enrollments set status = 'pending', note = $2, photo_id = $3, source = 'website', alert_sent = false where id = $1 returning id, reg_no`, [earlier.id, note, spare], tx)
-      : await one<{ id: string; reg_no: string }>(`insert into enrollments (student_id, batch_id, fee, note, photo_id, source, alert_sent) values ($1, $2, $3, $4, $5, 'website', false) returning id, reg_no`, [student.id, batchId, batch.fee ?? 0, note, spare], tx);
+      : await one<{ id: string; reg_no: string }>(`insert into enrollments (student_id, batch_id, fee, note, photo_id, source, alert_sent) values ($1, $2, $3, $4, $5, 'website', false) returning id, reg_no`, [student.id, batchId, seen.fee ?? 0, note, spare], tx);
     return { regNo: e!.reg_no, studentId: student.id, enrollmentId: e!.id, title: batch.title, isNew: true };
   });
 

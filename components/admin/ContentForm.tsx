@@ -9,7 +9,7 @@ type Item = Values<Fields>;
 type Set<T = unknown> = (v: T) => void;
 type CourseList = [key: string, title: string][];
 
-/** The form of one page. Sections open one by one. Every change stays in this window until it is saved. */
+/** The form of one page. The server checks it and names the field, because the browser cannot point into a closed section. Sections open one by one. Every change stays in this window until it is saved. */
 export default function ContentForm({ id, sections, start, base: firstBase, draft: hadDraft, courses }: { id: string; sections: Sections; start: SectionValues<Sections>; base: string; draft: boolean; courses: CourseList }) {
   const [values, setValues] = useState(start);
   const [base, setBase] = useState(firstBase);
@@ -38,20 +38,20 @@ export default function ContentForm({ id, sections, start, base: firstBase, draf
     setDirty(true);
     setNote(null);
   };
-  const save = (then: 'save' | 'publish' | 'preview') => run(async () => {
+  const save = (then: 'save' | 'preview') => run(async () => {
     const sent = values;
     let result;
     try { result = await savePage(id, JSON.stringify(sent), base, then); } catch { result = { error: 'This could not be sent. Check your connection and try again.' }; }
     if (result.error) return setNote({ tone: 'bad', text: result.error });
     setBase(result.base!);
-    setDraft(then !== 'publish');
+    setDraft(true);
     setDirty(false);
     setNote({ tone: 'ok', text: result.ok! });
     if (result.open) { leaving.current = true; window.location.assign(result.open); }
   });
 
   return (
-    <form className="adm-content" onSubmit={(e) => { e.preventDefault(); save('save'); }}>
+    <form className="adm-content" noValidate onSubmit={(e) => { e.preventDefault(); save('save'); }}>
       <fieldset disabled={busy} className="adm-content__parts">
         <div className="hint">Empty a field to leave it off the website. Words such as {'{programs}'} or {'{seats}'} fill in by themselves. <Words /></div>
         {Object.entries(sections).map(([key, s], i) => (
@@ -65,11 +65,10 @@ export default function ContentForm({ id, sections, start, base: firstBase, draf
         ))}
       </fieldset>
       <div className="adm-savebar">
-        <div role={note?.tone === 'bad' ? 'alert' : 'status'} className="adm-savebar__note" data-tone={note?.tone}>{busy ? 'Saving…' : note?.text ?? (dirty ? 'You have changes that are not saved.' : draft ? 'This draft is not published yet.' : 'The website shows this text.')}</div>
+        <div role={note?.tone === 'bad' ? 'alert' : 'status'} className="adm-savebar__note" data-tone={note?.tone}>{busy ? 'Saving…' : note?.text ?? (dirty ? 'You have changes that are not saved.' : draft ? 'Saved, not on the website yet.' : 'The website shows this text.')}</div>
         <div className="adm-actions">
-          <button type="submit" className="btn btn--plain" disabled={busy}>Save draft</button>
           {id !== 'general' && <button type="button" className="btn btn--plain" disabled={busy} onClick={() => save('preview')}>Preview</button>}
-          <button type="button" className="btn btn--ink" disabled={busy} onClick={() => save('publish')}>Publish</button>
+          <button type="submit" className="btn btn--ink" disabled={busy}>Save</button>
         </div>
       </div>
     </form>
@@ -126,7 +125,7 @@ function Courses({ f, v, set, courses }: { f: Field; v: string[]; set: Set; cour
       {slots.map((key, i) => (
         <select key={i} className="input" aria-label={f.max! > 1 ? `Course ${i + 1}` : f.label} value={key} onChange={(e) => set(slots.map((s, j) => (j === i ? e.target.value : s)).filter(Boolean))}>
           <option value="">No course</option>
-          {key && !courses.some(([k]) => k === key) && <option value={key}>A course that is not published</option>}
+          {key && !courses.some(([k]) => k === key) && <option value={key}>A course that is not visible</option>}
           {courses.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
         </select>
       ))}

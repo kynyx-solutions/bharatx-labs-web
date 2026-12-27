@@ -4,6 +4,7 @@ import { blogCats, type BlogCat } from '@/lib/data/content';
 import { cleanDoc, docIsEmpty, readingMinutes, type DocNode } from '@/lib/post-doc';
 import { audit, diff, type Admin } from './audit';
 import { hasFile, savePublicPhoto, sweepPhotos } from './files';
+import { shown } from './live';
 import { readSeo } from './seo';
 import { chooseSlug, forgetSlugs, keepOldSlug } from './slugs';
 import { indianDate, pick, text, UserError } from './util';
@@ -17,8 +18,8 @@ export type PostCard = { slug: string; title: string; excerpt: string; category:
 export const postState = (p: Pick<PostRow, 'status' | 'publish_at'>) => (p.status === 'draft' ? 'draft' : p.publish_at! > new Date() ? 'scheduled' : 'published');
 const LIVE = `status = 'published' and publish_at <= now()`;
 
-/** Published posts, newest first. A scheduled post joins them within a minute of its time. */
-export const publicPosts = cache(() => rows<PostRow>(`select * from posts where ${LIVE} order by publish_at desc`));
+/** Posts on the website, newest first. A scheduled post joins them within a minute of its time. */
+export const publicPosts = cache(() => rows<PostRow>(`select * from ${shown('posts')} p where ${LIVE} order by publish_at desc`));
 export const publicPost = async (slug: string) => (await publicPosts()).find((p) => p.slug === slug) ?? null;
 export const toCard = (p: PostRow): PostCard => ({
   slug: p.slug, title: p.title, excerpt: p.excerpt, category: p.category, cover: p.cover_id && `/media/${p.cover_id}`, date: indianDate(p.publish_at ?? new Date()), minutes: readingMinutes(p.body),
@@ -44,8 +45,8 @@ function webAddress(v: unknown) {
 }
 
 function checkReady(p: { excerpt: string; body: DocNode }) {
-  if (docIsEmpty(p.body)) throw new UserError('Write the article before you publish it. You can save it as a draft.');
-  if (!p.excerpt) throw new UserError('Add a short summary before you publish. It is shown on the blog page and on Google.');
+  if (docIsEmpty(p.body)) throw new UserError('Write the article before you show it on the website. You can save it as a draft.');
+  if (!p.excerpt) throw new UserError('Add a short summary before you show it on the website. It is shown on the blog page and on Google.');
 }
 
 export async function savePost(admin: Admin, id: string | null, form: FormData) {

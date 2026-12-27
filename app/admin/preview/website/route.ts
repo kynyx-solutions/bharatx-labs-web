@@ -13,5 +13,5 @@ export async function GET(req: Request) {
   if (isPage(page)) { draftMode().enable(); redirect(pages[page].path); }
   draftMode().disable();
   const back = q.get('leave') ?? '';
-  redirect(isPage(back) ? `/admin/content/${back}` : '/admin/content');
+  redirect(isPage(back) ? `/admin/content/${back}` : back === 'publish' ? '/admin/publish' : '/admin/content');
 }

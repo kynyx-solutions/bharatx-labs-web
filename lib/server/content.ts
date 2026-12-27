@@ -1,5 +1,4 @@
 import { cache } from 'react';
-import { draftMode } from 'next/headers';
 import { db, one, rows, transaction, type Db } from '@/lib/db';
 import { changedParts, clean, ContentError, forVisitors, merge, missing, notReady, startValues, type Sections, type SectionValues } from '@/lib/content/fields';
 import { isPage, pages, type PageId } from '@/lib/content/pages';
@@ -7,6 +6,7 @@ import { site } from '@/lib/site';
 import { audit, type Admin } from './audit';
 import { publicCourses } from './courses';
 import { sweepPhotos } from './files';
+import { previewing } from './live';
 import { isUuid, UserError } from './util';
 
 export type Content<P extends PageId> = SectionValues<(typeof pages)[P]['sections']>;
@@ -17,10 +17,6 @@ const sectionsOf = (page: PageId): Sections => pages[page].sections;
 
 /* Public pages */
 
-/** The preview is switched on by app/admin/preview/website, only for the admin. */
-export function previewing() {
-  try { return draftMode().isEnabled; } catch { return false; } // no request: tests
-}
 const saved = cache(async (draft: boolean) => new Map((await rows<{ page: string; content: unknown }>(`select page, ${draft ? 'coalesce(draft, live)' : 'live'} content from page_content`)).map((r) => [r.page, r.content])));
 
 const words = cache(async (draft: boolean) => {
@@ -78,30 +74,44 @@ async function checkPhotos(values: Any, tx: Db) {
   if (found.length < ids.length) throw new UserError('One of the photos is no longer there. Add it again.');
 }
 
-/** `base`: when the page was last changed according to the form, so that a second open window cannot undo newer work. */
-export async function savePage(admin: Admin, id: string, json: string, base: string, publish: boolean) {
+/**
+ * Saves the admin's copy. The website gets it with the next Publish (publish.ts).
+ * `base`: when the page was last changed according to the form, so that a second open window cannot undo newer work.
+ */
+export async function savePage(admin: Admin, id: string, json: string, base: string) {
   const page = pageId(id);
   const values = cleaned(page, json);
-  if (publish) { const problem = notReady(sectionsOf(page), values); if (problem) throw new UserError(problem); }
   return transaction(async (tx) => {
     await tx.query('select pg_advisory_xact_lock(726002, hashtext($1))', [page]);
     const row = await getRow(page, tx);
     if (stamp(row) !== base) throw new UserError('This page was changed in another window. Copy what you typed, then reload the page.');
     await checkPhotos(values, tx);
-    const before = merge(sectionsOf(page), publish ? row?.live : row?.draft ?? row?.live) as Any;
-    const parts = changedParts(sectionsOf(page), before, values);
-    if (publish) {
-      // The version before the first publishing is the starting text, which is always available.
-      await tx.query('insert into page_versions (page, content, admin_email) values ($1, $2, $3)', [page, JSON.stringify(values), admin.email]);
-      await tx.query('delete from page_versions where page = $1 and id not in (select id from page_versions where page = $1 order by id desc limit $2)', [page, KEEP]);
-    }
-    const next = await one<Row>(
-      `insert into page_content (page, ${publish ? 'live, published_at' : 'draft'}) values ($1, $2${publish ? ', now()' : ''})
-       on conflict (page) do update set ${publish ? 'live = excluded.live, draft = null, published_at = now()' : 'draft = excluded.draft'}, updated_at = clock_timestamp() returning *`, [page, JSON.stringify(values)], tx);
-    if (publish || parts.length) await audit(admin, publish ? 'publish' : 'edit', 'page', page, `${publish ? 'Published' : 'Draft of'} ${pages[page].name}${parts.length ? `: ${parts.join(', ')}` : ''}`.slice(0, 300), null, tx);
+    const parts = changedParts(sectionsOf(page), merge(sectionsOf(page), row?.draft ?? row?.live) as Any, values);
+    const next = await one<Row>('insert into page_content (page, draft) values ($1, $2) on conflict (page) do update set draft = excluded.draft, updated_at = clock_timestamp() returning *', [page, waits(page, row?.live, values) ? JSON.stringify(values) : null], tx);
+    if (parts.length) await audit(admin, 'edit', 'page', page, `${pages[page].name}: ${parts.join(', ')}`.slice(0, 300), null, tx);
     await sweepPhotos(tx);
     return stamp(next);
   });
+}
+/** Differs from what is on the website. */
+const waits = (page: PageId, live: unknown, values: Any) => changedParts(sectionsOf(page), merge(sectionsOf(page), live) as Any, values).length > 0;
+
+/** Pages with saved changes that are not on the website yet. `problem`: what stops them from being published. */
+export async function waitingPages(on: Db = db) {
+  return (await rows<Row>('select * from page_content where draft is not null order by page', [], on)).filter((r) => isPage(r.page)).map((r) => {
+    const id = r.page as PageId;
+    const values = merge(sectionsOf(id), r.draft) as Any;
+    return { id, name: pages[id].name, parts: changedParts(sectionsOf(id), merge(sectionsOf(id), r.live) as Any, values), problem: notReady(sectionsOf(id), values) };
+  }).filter((p) => p.parts.length);
+}
+
+/** Part of Publish: every waiting page goes live and is kept as a version. The starting text is always available, so it is not kept. */
+export async function publishPages(admin: Admin, tx: Db) {
+  for (const { id } of await waitingPages(tx)) {
+    await tx.query('insert into page_versions (page, content, admin_email) select page, draft, $2 from page_content where page = $1 and draft is not null', [id, admin.email]);
+    await tx.query('delete from page_versions where page = $1 and id not in (select id from page_versions where page = $1 order by id desc limit $2)', [id, KEEP]);
+    await tx.query('update page_content set live = draft, draft = null, published_at = now() where page = $1 and draft is not null', [id]);
+  }
 }
 
 /** Puts an earlier version, or the starting text, in the draft. Visitors see it only after publishing. */
@@ -110,8 +120,9 @@ export async function restorePage(admin: Admin, id: string, version: number | 's
   await transaction(async (tx) => {
     const old = version === 'start' ? { content: startValues(sectionsOf(page)) as unknown, created_at: null } : await one<{ content: unknown; created_at: Date }>('select content, created_at from page_versions where page = $1 and id = $2', [page, version], tx);
     if (!old) throw new UserError('This version is no longer kept.');
-    const values = JSON.stringify(merge(sectionsOf(page), old.content));
-    await tx.query('insert into page_content (page, draft) values ($1, $2) on conflict (page) do update set draft = excluded.draft, updated_at = clock_timestamp()', [page, values]);
+    const values = merge(sectionsOf(page), old.content) as Any;
+    const draft = waits(page, (await getRow(page, tx))?.live, values) ? JSON.stringify(values) : null;
+    await tx.query('insert into page_content (page, draft) values ($1, $2) on conflict (page) do update set draft = excluded.draft, updated_at = clock_timestamp()', [page, draft]);
     await audit(admin, 'restore', 'page', page, `Earlier version of ${pages[page].name} put in the draft`, null, tx);
   });
 }

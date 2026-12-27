@@ -4,6 +4,7 @@ import { centres, type CentreId } from '@/lib/data/centres';
 import type { PublicBatch } from '@/lib/data/batches';
 import { batchStatuses, batchTypes, keys, type BatchStatus } from '@/lib/labels';
 import { audit, diff, type Admin } from './audit';
+import { shown } from './live';
 import { amount, dateOrNull, isUuid, pick, text, today, UserError, whole } from './util';
 
 export type BatchRow = {
@@ -13,15 +14,15 @@ export type BatchRow = {
 
 /** Enrollment statuses that use up a seat. */
 export const SEATED = `('confirmed', 'completed', 'not_passed')`;
-const SELECT = `select b.*, c.title, c.slug,
+const select = (batches = 'batches', courses = 'courses') => `select b.*, c.title, c.slug,
   (select count(*) from enrollments e where e.batch_id = b.id and e.status in ${SEATED}) taken,
   (select count(*) from enrollments e where e.batch_id = b.id and e.status = 'pending') pending
-  from batches b join courses c on c.id = b.course_id`;
+  from ${batches} b join ${courses} c on c.id = b.course_id`;
 
 /** Open and full batches that have not started yet. */
 export const publicBatches = cache(async (): Promise<PublicBatch[]> => {
   const list = await rows<BatchRow & { level: string; days: number; hours: number; flagship: boolean }>(
-    `select x.*, c.level, c.days, c.hours, c.flagship from (${SELECT}) x join courses c on c.id = x.course_id
+    `select x.*, c.level, c.days, c.hours, c.flagship from (${select(shown('batches'), shown('courses'))}) x join ${shown('courses')} c on c.id = x.course_id
      where x.status in ('open', 'full') and c.status = 'published' and x.start_date >= $1 order by x.start_date, x.title`, [today()],
   );
   return list.map((b) => ({
@@ -30,8 +31,8 @@ export const publicBatches = cache(async (): Promise<PublicBatch[]> => {
   }));
 });
 
-export const listBatches = () => rows<BatchRow>(`${SELECT} order by case when b.status in ('draft', 'open', 'full') then 0 else 1 end, b.start_date desc nulls first, b.created_at desc`);
-export const getBatch = (id: string, on?: Db) => one<BatchRow>(`${SELECT} where b.id = $1`, [id], on);
+export const listBatches = () => rows<BatchRow>(`${select()} order by case when b.status in ('draft', 'open', 'full') then 0 else 1 end, b.start_date desc nulls first, b.created_at desc`);
+export const getBatch = (id: string, on?: Db) => one<BatchRow>(`${select()} where b.id = $1`, [id], on);
 
 export async function saveBatch(admin: Admin, id: string | null, form: FormData) {
   const course = form.get('course_id');
@@ -48,7 +49,7 @@ export async function saveBatch(admin: Admin, id: string | null, form: FormData)
     if (!c) throw new UserError('Choose a course.');
     next.fee ??= c.fee;
     if (!['draft', 'cancelled'].includes(next.status) && (!next.start_date || !next.end_date || next.fee === null)) throw new UserError('Add the start date, end date and fee before you open this batch.');
-    if (['open', 'full'].includes(next.status) && c.status !== 'published') throw new UserError('Publish the course before you open a batch for it.');
+    if (['open', 'full'].includes(next.status) && c.status !== 'published') throw new UserError('Choose “Show on website” for the course before you open a batch for it.');
     const values = [next.course_id, next.type, next.start_date, next.end_date, next.class_time, next.centre_id, next.fee, next.seats, next.status];
     if (!id) {
       const row = await one<{ id: string }>('insert into batches (course_id, type, start_date, end_date, class_time, centre_id, fee, seats, status) values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id', values, tx);

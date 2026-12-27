@@ -7,7 +7,7 @@ import { courseDescription, seoNotes, withSite } from '@/lib/seo';
 import { requireAdmin } from '@/lib/server/admin-session';
 import { listCourses } from '@/lib/server/courses';
 import { listPosts, postState } from '@/lib/server/posts';
-import { allPageSeo, siteCodes } from '@/lib/server/seo';
+import { allPageSeo, savedCodes } from '@/lib/server/seo';
 import { site } from '@/lib/site';
 
 export const metadata = { title: 'Google & SEO' };
@@ -24,7 +24,7 @@ async function rowsFor(show: string): Promise<Row[]> {
 export default async function SeoPage({ searchParams }: { searchParams: Search }) {
   await requireAdmin();
   const show = param(searchParams, 'show');
-  const [list, codes] = await Promise.all([rowsFor(show), siteCodes()]);
+  const [list, codes] = await Promise.all([rowsFor(show), savedCodes()]);
   const seen = new Map<string, number>();
   list.forEach((r) => seen.set(r.title, (seen.get(r.title) ?? 0) + 1));
   return (
@@ -32,7 +32,7 @@ export default async function SeoPage({ searchParams }: { searchParams: Search }
       <Head title="Google & SEO" sub="What Google shows for each page. Good titles help people find and choose your page, but nobody can promise a position." />
       <nav className="adm-tabs" aria-label="Page lists">{[['', 'Pages'], ['courses', 'Courses'], ['posts', 'Blog posts']].map(([s, label]) => <Link key={s} href={link('/admin/seo', { show: s })} aria-current={show === s ? 'page' : undefined}>{label}</Link>)}</nav>
       <div className="adm-table">
-        {list.length === 0 ? <p className="adm-empty">Nothing is published here yet.</p> : (
+        {list.length === 0 ? <p className="adm-empty">Nothing is on the website here yet.</p> : (
           <table>
             <thead><tr><th>Page</th><th>On Google</th><th>To check</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>

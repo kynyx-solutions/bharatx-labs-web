@@ -1,5 +1,6 @@
 import { one, type Db, db } from '@/lib/db';
 import { slugify } from '@/lib/data/courses';
+import { shown } from './live';
 import { text, UserError } from './util';
 
 type Kind = 'course' | 'post';
@@ -42,4 +43,4 @@ export const forgetSlugs = (kind: Kind, id: string, tx: Db) => tx.query('delete 
 
 /** Current address of a course or post that used to be at `slug`. */
 export const movedTo = (kind: Kind, slug: string, on: Db = db) =>
-  one<{ slug: string }>(`select t.slug from old_slugs o join ${tables[kind]} t on t.id = o.target_id where o.kind = $1 and o.slug = $2 and t.status = 'published'${kind === 'post' ? ' and t.publish_at <= now()' : ''}`, [kind, slug], on);
+  one<{ slug: string }>(`select t.slug from ${shown('old_slugs')} o join ${shown(tables[kind])} t on t.id = o.target_id where o.kind = $1 and o.slug = $2 and t.status = 'published'${kind === 'post' ? ' and t.publish_at <= now()' : ''}`, [kind, slug], on);

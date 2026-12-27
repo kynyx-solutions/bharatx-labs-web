@@ -18,7 +18,7 @@ export default async function BatchForm({ batch: b, courses, course }: { batch?:
       <label className="field">Centre<select className="input" name="centre_id" defaultValue={b?.centre_id}><Options from={Object.fromEntries(Object.values(centres).map((c) => [c.id, c.venueText]))} /></select></label>
       <label className="field">Fee (₹)<input className="input" name="fee" inputMode="decimal" defaultValue={b?.fee ?? ''} /><small>Leave empty to use the course’s fee</small></label>
       <label className="field">Seats<input className="input" name="seats" type="number" min={1} max={1000} defaultValue={b?.seats ?? classes.seats} required /></label>
-      <label className="field">Status<select className="input" name="status" defaultValue={b?.status ?? 'draft'}><Options from={batchStatuses} /></select><small>Open puts it on the website</small></label>
+      <label className="field">Status<select className="input" name="status" defaultValue={b?.status ?? 'draft'}><Options from={batchStatuses} /></select><small>Open puts it on the website with the next Publish</small></label>
       <Submit>{b ? 'Save batch' : 'Add batch'}</Submit>
     </ActionForm>
   );

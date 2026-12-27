@@ -16,7 +16,7 @@ export function generateMetadata({ params }: { params: { page: string } }) {
   return { title: isPage(params.page) ? pages[params.page].name : 'Website pages' };
 }
 
-const WARN = 'This replaces the draft of this page. Changes you have not published are lost. Continue?';
+const WARN = 'This replaces the saved changes of this page that you have not published. Continue?';
 
 export default async function EditPage({ params }: { params: { page: string } }) {
   await requireAdmin();
@@ -34,9 +34,9 @@ export default async function EditPage({ params }: { params: { page: string } })
       <ContentForm id={id} sections={sections} start={page.values} base={page.base} draft={page.draft} courses={courses.filter((c) => !c.flagship && c.status === 'published').map((c) => [c.key, c.title])} />
       <section className="card">
         <h2>Earlier versions</h2>
-        <p className="hint" style={{ marginBottom: 12 }}>“Use this version” puts it in the form as a draft. The website changes only when you publish.</p>
+        <p className="hint" style={{ marginBottom: 12 }}>“Use this version” puts it in the form. The website changes when you publish.</p>
         <ul className="adm-list">
-          {page.draft && <li><span>Draft, not published</span><ActionButton action={discardDraft.bind(null, id)} tone="danger" small confirm="Delete the draft and go back to what visitors see now?">Delete the draft</ActionButton></li>}
+          {page.draft && <li><span>Saved changes, not on the website yet</span><ActionButton action={discardDraft.bind(null, id)} tone="danger" small confirm="Drop these changes and go back to what visitors see now?">Drop these changes</ActionButton></li>}
           {page.versions.map((v, i) => (
             <li key={v.id}>
               <span>{formatWhen(v.created_at)}{i === 0 && <> <span className="badge" data-tone="solid">On the website</span></>}<small style={{ display: 'block', color: 'var(--text-3)' }}>{v.admin_email}</small></span>

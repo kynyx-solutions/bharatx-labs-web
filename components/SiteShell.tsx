@@ -3,7 +3,8 @@ import Header from './Header';
 import PartnerBar from './PartnerBar';
 import JsonLd from './JsonLd';
 import { pages } from '@/lib/content/pages';
-import { content, previewing } from '@/lib/server/content';
+import { content } from '@/lib/server/content';
+import { previewing } from '@/lib/server/live';
 import PreviewBar from './PreviewBar';
 import { site } from '@/lib/site';
 

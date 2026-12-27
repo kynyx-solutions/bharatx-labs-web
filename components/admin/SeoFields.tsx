@@ -48,7 +48,7 @@ export default function SeoFields({ folder, slug, title: savedTitle = '', descri
       {slug !== undefined && (
         <label className="field">Web address
           <span className="adm-address"><span>{host}/{folder}/</span><input className="input" name="slug" maxLength={120} value={address} placeholder="made from the title" onChange={(e) => setAddress(e.target.value)} /></span>
-          <small>{wasPublic ? 'If you change it, the old address forwards to the new one.' : 'It follows the title until you publish, unless you type your own.'}</small>
+          <small>{wasPublic ? 'If you change it, the old address forwards to the new one.' : 'It follows the title until you show it on the website, unless you type your own.'}</small>
         </label>
       )}
       <label className="field">Title on Google<input className="input" name="seo_title" maxLength={200} value={title} placeholder={auto.title} onChange={(e) => setTitle(e.target.value)} /><small>Leave it empty to use the normal title. Up to about {TITLE_MAX} characters, now {shownTitle.length}.</small></label>

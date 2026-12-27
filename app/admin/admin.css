@@ -225,3 +225,8 @@
   .adm-item__name { flex-basis: 70%; }
   .adm-words { columns: 1; }
 }
+
+.adm-waiting { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 20px; padding: 10px 14px; border: 1px solid var(--orange); border-radius: 12px; background: var(--orange-tint); color: var(--ink); }
+.adm .adm-wait { display: block; font-weight: 600; color: var(--orange-text); }
+.adm-list li > .badge { align-self: center; flex: none; }
+.adm-list__more { display: block; color: var(--text-3); }

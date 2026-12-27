@@ -26,7 +26,7 @@ export default function PostForm({ post: p }: { post?: PostRow }) {
       <label className="field">Link to the photo’s page<input className="input" type="url" name="cover_source" maxLength={500} defaultValue={p?.cover_source} placeholder="https://" /></label>
       <h2 className="adm-part">Google and web address</h2>
       <SeoFields folder="blog" slug={p?.slug ?? ''} title={p?.seo_title} description={p?.seo_description} from={{ title: 'title', description: 'excerpt' }} wasPublic={p?.was_public} />
-      <h2 className="adm-part">Publish</h2>
+      <h2 className="adm-part">On the website</h2>
       <PublishFields state={p ? postState(p) : 'draft'} at={local(p?.publish_at ?? null)} />
       <div className="full"><Submit>Save</Submit><LeaveGuard /></div>
     </ActionForm>

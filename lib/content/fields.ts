@@ -214,8 +214,11 @@ export function forVisitors<S extends Sections>(sections: S, values: SectionValu
   return Object.fromEntries(Object.entries(sections).map(([k, s]) => [k, each(s.fields, values[k])])) as SectionValues<S>;
 }
 
-/** Titles of the parts that differ, for the change history. */
-export const changedParts = (sections: Sections, a: SectionValues<Sections>, b: SectionValues<Sections>) => Object.entries(sections).filter(([k]) => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map(([, s]) => s.title);
+/** JSON with the keys in order, because the database does not keep the order in which they were saved. */
+const sorted = (v: unknown) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([m], [n]) => (m < n ? -1 : 1))) : x));
+
+/** Titles of the parts that differ. */
+export const changedParts = (sections: Sections, a: SectionValues<Sections>, b: SectionValues<Sections>) => Object.entries(sections).filter(([k]) => sorted(a[k]) !== sorted(b[k])).map(([, s]) => s.title);
 
 /** Text without **bold** and [links](/address), for Google. */
 export const plain = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1');
