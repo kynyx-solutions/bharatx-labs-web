@@ -83,7 +83,7 @@ public/logos/                   BharatX Labs, NSIC, MSME, BharatX, Cehro, digiGi
 ## Design system
 All tokens live at the top of `app/globals.css` (`--ink`, `--paper`, `--accent`, …).
 To switch the accent to the cyan of the AIX logo, change `--accent` to `#7ce0ff`.
-Fonts load through `next/font` in `lib/fonts.ts` (Bricolage Grotesque, IBM Plex Sans, JetBrains Mono, Fraunces).
+Fonts are in `public/fonts/` and `app/fonts.css` (Bricolage Grotesque, IBM Plex Sans, JetBrains Mono, Fraunces, Hind; SIL Open Font License), so builds do not depend on Google.
 
 ## Content still needed from the client
 Search the code for `[` placeholders and `TODO`. Main items:
@@ -103,7 +103,9 @@ Search the code for `[` placeholders and `TODO`. Main items:
 ## Deploy
 - **Vercel** (simplest) or **AWS Mumbai** (if data must stay in India).
 - Point `bharatxlabs.com` DNS (Cloudflare recommended), set env vars, enable HTTPS.
-- PostgreSQL in the Mumbai region. Run `npm run db:migrate` before each release, and `npm run admin -- <email>` once.
+- PostgreSQL. On Vercel, each production deploy runs new files in `db/migrations/` before the build (`vercel-build`), so the old
+  version must still work with the new tables for a moment. Elsewhere, run `npm run db:migrate` before each release.
+- Once: `npm run admin -- <email>` with the live `DATABASE_URL`. Also set `CERT_SESSION_SECRET`.
 - Keep the server running between requests (a normal Node server). Emails are sent after the reply to the visitor, which some
   serverless hosts cut short.
 - Behind a proxy, pass the visitor's address in `X-Real-IP`, or form limits will count all visitors as one.
