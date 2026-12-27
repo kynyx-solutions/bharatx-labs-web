@@ -5,7 +5,7 @@ import { formatWhen } from '@/lib/format';
 import { requireAdmin } from '@/lib/server/admin-session';
 
 export const metadata = { title: 'Change history' };
-const pages: Record<string, string> = { lead: 'leads', student: 'students', course: 'courses', batch: 'batches', certificate: 'certificates', post: 'blog' };
+const pages: Record<string, string> = { lead: 'leads', student: 'students', course: 'courses', batch: 'batches', certificate: 'certificates', post: 'blog', page: 'content' };
 const show = (v: unknown) => { const s = v === null || v === '' ? 'empty' : typeof v === 'object' ? 'changed' : String(v); return s.length > 80 ? `${s.slice(0, 80)}…` : s; };
 const field = (k: string) => k.replace(/_id$/, '').replace(/_/g, ' ');
 

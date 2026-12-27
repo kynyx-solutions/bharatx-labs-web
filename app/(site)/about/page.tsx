@@ -2,37 +2,36 @@ import Image from 'next/image';
 import PageHero from '@/components/PageHero';
 import CtaBand from '@/components/CtaBand';
 import BrandMark from '@/components/BrandMark';
+import { content } from '@/lib/server/content';
+import Marked, { Paragraphs } from '@/components/Marked';
+import PartnerLogos from '@/components/PartnerLogos';
+import { Face } from '@/components/Photo';
 import { site } from '@/lib/site';
 import { pageMetadata } from '@/lib/server/seo';
 
 export const generateMetadata = () => pageMetadata('/about');
 
-const partners = [
-  ['/logos/bharatx.png', 'BharatX Group', 120],
-  ['/logos/cehro.png', 'Cehro India', 128],
-  ['/logos/digigini.png', 'digiGini', 64],
-] as const;
-
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [c, { partners }] = await Promise.all([content('about'), content('general')]);
+  const story = [c.story.founding, c.story.text].filter(Boolean).join('\n\n');
   return (
     <>
-      <PageHero eyebrow="About us" title="Making AI useful for India’s businesses and the people who power them." lead="BharatX Labs builds practical AI systems for organisations and trains learners to use them. We work where the need is greatest: MSMEs, students, job seekers and institutions." />
+      <PageHero eyebrow={c.hero.eyebrow} title={c.hero.title} lead={c.hero.text} />
 
-      <section className="section">
-        <div className="container split">
-          <div className="side">
-            <h2 className="h2">Our story</h2>
-            <div style={{ marginTop: 28 }}><BrandMark size={200} variant="full" /></div>
+      {c.story.title && story && (
+        <section className="section">
+          <div className="container split">
+            <div className="side">
+              <h2 className="h2">{c.story.title}</h2>
+              <div style={{ marginTop: 28 }}><BrandMark size={200} variant="full" /></div>
+            </div>
+            <div className="grow stack" style={{ gap: 18, fontSize: 18, color: 'var(--text-2)' }}><Paragraphs style={{ margin: 0 }}>{story}</Paragraphs></div>
           </div>
-          <div className="grow stack" style={{ gap: 18, fontSize: 18, color: 'var(--text-2)' }}>
-            <p style={{ margin: 0 }}>[Founding story: when BharatX Labs started, who founded it and the problem they saw. Two or three sentences in the founders’ own words.]</p>
-            <p style={{ margin: 0 }}>Most AI conversations stop at demos. Small businesses and young professionals need something different: tools that work on their real problems, and training that leads to real skills. That is the gap we exist to close.</p>
-            <p style={{ margin: 0 }}>Today we do two things side by side. Our solutions team designs and deploys AI for organisations, and our Academy runs certification programs in AI, technology and digital literacy, delivered with NSIC Technical Services Centre, Okhla.</p>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <section style={{ paddingBottom: 96 }}>
+      {/* Fixed: partnership wording depends on written approval. */}
+      <section style={{ paddingBottom: 96, ...(!(c.story.title && story) && { paddingTop: 96 }) }}>
         <div className="container">
           <div className="card split split--center" style={{ border: '2px solid var(--ink)', borderRadius: 24, padding: 'clamp(28px, 4vw, 56px)', gap: 40 }}>
             <div className="grow">
@@ -48,58 +47,56 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section style={{ paddingBottom: 96 }}>
-        <div className="container">
-          <h2 className="h2">Our partners</h2>
-          <p className="lead" style={{ fontSize: 18, marginBottom: 28 }}>Organisations we work with to take AI skills and solutions further.</p>
-          <div className="grid grid-240" style={{ gap: 16 }}>
-            {partners.map(([src, alt, h]) => (
-              <div key={alt} className="card" style={{ height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Image src={src} alt={alt} width={300} height={h} style={{ maxHeight: h, width: 'auto', maxWidth: '100%' }} />
-              </div>
-            ))}
+      {c.partners.title && partners.items.length > 0 && (
+        <section style={{ paddingBottom: 96 }}>
+          <div className="container">
+            <h2 className="h2">{c.partners.title}</h2>
+            {c.partners.text && <p className="lead" style={{ fontSize: 18 }}><Marked>{c.partners.text}</Marked></p>}
+            <div className="grid grid-240" style={{ gap: 16, marginTop: 28 }}><PartnerLogos items={partners.items} big /></div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <section className="section section--white">
-        <div className="container">
-          <h2 className="h2" style={{ marginBottom: 40 }}>Mission and vision</h2>
-          <div className="grid grid-340">
-            <div className="card card--tint" style={{ padding: 36 }}><div className="mono" style={{ color: 'var(--orange-text)', fontSize: 13 }}>MISSION</div><p style={{ margin: '12px 0 0', fontFamily: 'var(--f-display)', fontSize: 26, lineHeight: 1.25, fontWeight: 700, color: 'var(--ink)' }}>Help every MSME and learner put AI to productive use, with hands-on training and solutions that deliver measurable results.</p></div>
-            <div className="card card--paper" style={{ padding: 36 }}><div className="mono small">VISION</div><p style={{ margin: '12px 0 0', fontFamily: 'var(--f-display)', fontSize: 26, lineHeight: 1.25, fontWeight: 700, color: 'var(--ink)' }}>An India where AI skills are as common as computer skills, and where small businesses compete on equal footing with large ones.</p></div>
+      {c.mission.title && (c.mission.mission || c.mission.vision) && (
+        <section className="section section--white">
+          <div className="container">
+            <h2 className="h2" style={{ marginBottom: 40 }}>{c.mission.title}</h2>
+            <div className="grid grid-340">
+              {c.mission.mission && <div className="card card--tint" style={{ padding: 36 }}><div className="mono" style={{ color: 'var(--orange-text)', fontSize: 13 }}>MISSION</div><p style={{ margin: '12px 0 0', fontFamily: 'var(--f-display)', fontSize: 26, lineHeight: 1.25, fontWeight: 700, color: 'var(--ink)' }}>{c.mission.mission}</p></div>}
+              {c.mission.vision && <div className="card card--paper" style={{ padding: 36 }}><div className="mono small">VISION</div><p style={{ margin: '12px 0 0', fontFamily: 'var(--f-display)', fontSize: 26, lineHeight: 1.25, fontWeight: 700, color: 'var(--ink)' }}>{c.mission.vision}</p></div>}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <section className="section">
-        <div className="container">
-          <h2 className="h2" style={{ marginBottom: 32 }}>What we stand for</h2>
-          <div className="grid grid-240" style={{ gap: 24 }}>
-            {[['Practical over hype', 'Every program and project starts with a real problem and ends with something that works.'], ['Learning by building', 'Theory plus practicals in every session, and a project before every certificate.'], ['Access for all', 'Programs for beginners, MSME owners and advanced engineers, on weekdays and weekends.'], ['Responsible AI', 'Data privacy, honest limits and human oversight are part of everything we teach and build.']].map(([h, p]) => (
-              <div key={h} className="topline"><h3>{h}</h3><p>{p}</p></div>
-            ))}
+      {c.values.title && c.values.items.length > 0 && (
+        <section className="section">
+          <div className="container">
+            <h2 className="h2" style={{ marginBottom: 32 }}>{c.values.title}</h2>
+            <div className="grid grid-240" style={{ gap: 24 }}>{c.values.items.map((v, i) => <div key={i} className="topline"><h3>{v.title}</h3><p><Marked>{v.text}</Marked></p></div>)}</div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <section className="section section--white">
-        <div className="container">
-          <h2 className="h2">Leadership and faculty</h2>
-          <p className="lead" style={{ fontSize: 18, marginBottom: 32 }}>The people who design our programs and lead our client work.</p>
-          <div className="grid grid-240">
-            {[['[Founder name]', 'Founder & CEO'], ['Pradeep Kumar', 'Lead Faculty, Professional Certificate Program'], ['[Name]', '[Head of AI Solutions]'], ['[Name]', '[Academic Coordinator]']].map(([n, r]) => (
-              <div key={r} className="stack" style={{ gap: 10 }}>
-                <div className="placeholder" style={{ aspectRatio: '1 / 1', borderRadius: 18 }}>[Photo]</div>
-                <div style={{ fontWeight: 600, fontSize: 18 }}>{n}</div>
-                <div className="small">{r}</div>
-              </div>
-            ))}
+      {c.team.title && c.team.items.length > 0 && (
+        <section className="section section--white">
+          <div className="container">
+            <h2 className="h2">{c.team.title}</h2>
+            {c.team.text && <p className="lead" style={{ fontSize: 18 }}><Marked>{c.team.text}</Marked></p>}
+            <div className="grid" style={{ marginTop: 32, gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
+              {c.team.items.map((p, i) => (
+                <div key={i} className="stack" style={{ gap: 10 }}>
+                  <Face photo={p.photo} name={p.name} />
+                  <div style={{ fontWeight: 600, fontSize: 18 }}>{p.name}</div>
+                  {p.role && <div className="small">{p.role}</div>}
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <CtaBand title="Learn with us, build with us, or partner with us." primary={{ href: '/academy', label: 'Explore programs' }} secondary={{ href: '/contact', label: 'Contact us' }} />
+      <CtaBand band={c.end} />
     </>
   );
 }

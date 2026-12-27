@@ -54,16 +54,5 @@ export const flagship = {
   title: 'Professional Certificate Program in Artificial Intelligence, Generative AI & Business Automation',
   shortTitle: 'Professional Certificate Program in AI, Generative AI & Business Automation',
   hours: 40,
-  faculty: 'Pradeep Kumar',
   batchTypes: 'Regular / Weekend',
-  topics: [
-    ['AI Fundamentals', 'What AI and GenAI are, how they work, and where they help.'],
-    ['Prompt Engineering', 'Structured prompts that give accurate, consistent output.'],
-    ['Generative AI Applications', 'Text, image, audio and video generation for real tasks.'],
-    ['AI Productivity Tools', 'AI in documents, spreadsheets, email and presentations.'],
-    ['AI for Business & MSMEs', 'Use cases in sales, marketing, customer service and finance.'],
-    ['No-Code AI Automation', 'Build workflows that run repetitive tasks automatically.'],
-    ['AI Agents & Business Workflows', 'Agents that research, respond and act across your tools.'],
-    ['Capstone Project', 'Solve a real business problem with AI and submit it for review.'],
-  ] as [string, string][],
 };

@@ -13,7 +13,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <Link href="/admin" className="adm-side__brand">BharatX Labs</Link>
         <Nav items={[
           { href: '/admin', label: 'Dashboard' }, { href: '/admin/leads', label: 'Leads', count: n!.leads }, { href: '/admin/students', label: 'Students', count: n!.seats },
-          { href: '/admin/batches', label: 'Batches' }, { href: '/admin/courses', label: 'Courses' }, { href: '/admin/certificates', label: 'Certificates' }, { href: '/admin/blog', label: 'Blog' }, { href: '/admin/seo', label: 'Google & SEO' }, { href: '/admin/settings', label: 'Settings' },
+          { href: '/admin/batches', label: 'Batches' }, { href: '/admin/courses', label: 'Courses' }, { href: '/admin/certificates', label: 'Certificates' }, { href: '/admin/content', label: 'Website pages' }, { href: '/admin/blog', label: 'Blog' }, { href: '/admin/seo', label: 'Google & SEO' }, { href: '/admin/settings', label: 'Settings' },
         ]} />
         <div className="adm-side__foot">
           <a href="/" target="_blank" rel="noopener" className="adm-link">Open website</a>

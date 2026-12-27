@@ -30,6 +30,7 @@ and a change history. The design and the reasons behind it: [part one](docs/admi
 - `db/articles/`: their texts, loaded once into empty drafts. Later changes are made in the admin.
 - Blog posts are stored as the parts listed in `lib/post-doc.ts`; anything else is dropped. Photos for the public site are at `/media/<id>`.
 - Page titles and descriptions: defaults in `lib/data/pages.ts`, own texts from the admin. A new public page needs a line there and `pageMetadata()`.
+- Texts, photos and lists of the public pages: the parts of each page and its starting texts are in `lib/content/pages.ts`, the kinds of fields and their checks in `lib/content/fields.ts`, drafts and versions in `lib/server/content.ts`. A page not yet published from the admin shows its starting text. A new field needs a line in `pages.ts` and its place in the page.
 - Every admin page, action and download must call `requireAdmin()`. A layout alone does not protect the pages inside it.
 - Forgotten password: run `npm run admin -- <email>` on the server to set a new one.
 
@@ -69,12 +70,11 @@ app/
 components/                     Header, Footer, PartnerBar, Certificate, Catalogue, EnrollFlow,
                                 VerifyForm, CertificatePortal, forms, filters…
 lib/
-  site.ts                       Contact details, venue, partner line, nav  ← fill placeholders here
+  site.ts                       Venue, partner line, navigation
   data/courses.ts               Categories, course type, flagship text (courses are in the database; starting list: db/courses.json)
-  data/curriculum.ts            20 modules / 301 hrs (from Course_Curriculum.xlsx)
+  content/pages.ts              Starting texts, FAQs, curriculum and policies (changed in the admin)
   data/batches.ts               Batch type (batches are in the database)
-  data/content.ts               FAQs, blog, news, stories, careers
-  data/policies.ts              DRAFT legal text — needs lawyer review
+  data/content.ts               Blog categories
   certificates.ts               Certificate types
   otp.ts                        One-time codes
 public/logos/                   BharatX Labs, NSIC, MSME, BharatX, Cehro, digiGini (transparent PNGs)
@@ -86,19 +86,19 @@ To switch the accent to the cyan of the AIX logo, change `--accent` to `#7ce0ff`
 Fonts are in `public/fonts/` and `app/fonts.css` (Bricolage Grotesque, IBM Plex Sans, JetBrains Mono, Fraunces, Hind; SIL Open Font License), so builds do not depend on Google.
 
 ## Content still needed from the client
-Search the code for `[` placeholders and `TODO`. Main items:
+The admin lists what is missing on each page under **Website pages**. Until it is filled in, that part is not shown. Main items:
 - Fees, batch dates and seats (enter them in the admin)
-- Phone, emails, office address (`lib/site.ts`)
+- Phone, emails, office address (admin: Website pages, Contact details)
 - Team photos/names, founding story, testimonials, case studies, news photos
 - Day-wise plans & outcomes for 29 programs (enter them in the admin; only Prompt Engineering has full details)
-- Refund %, retention period, Grievance Officer (`lib/data/policies.ts`) — **lawyer review required**
+- Refund %, retention period, Grievance Officer (admin: Website pages) — **lawyer review required**
 - LinkedIn company page ID → `NEXT_PUBLIC_LINKEDIN_ORG_ID`
 - Written permission to use the NSIC and Ministry of MSME logos. The MSME logo contains the
   State Emblem of India, whose use is restricted by law — confirm authorisation before launch.
 
 ## Still to build
 - Online payment (Razorpay), GST invoices, codes over SMS (MSG91), WhatsApp messages from the system
-- Editing homepage text, FAQs, photos, stories and blog in the admin; staff logins
+- Staff logins
 
 ## Deploy
 - **Vercel** (simplest) or **AWS Mumbai** (if data must stay in India).

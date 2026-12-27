@@ -1,18 +1,16 @@
-import Link from 'next/link';
+import type { Button } from '@/lib/content/fields';
+import { LinkButton } from './Marked';
 
-type Action = { href: string; label: string; external?: boolean };
-export default function CtaBand({ title, text, primary, secondary }: { title: string; text?: string; primary: Action; secondary?: Action }) {
+export default function CtaBand({ band: b }: { band: { title: string; text: string; first: Button; second: Button } }) {
+  if (!b.title) return null;
   return (
     <section className="section section--tint" style={{ paddingBlock: 80 }}>
       <div className="container split split--center" style={{ justifyContent: 'space-between' }}>
         <div style={{ maxWidth: 720 }}>
-          <h2 className="h2">{title}</h2>
-          {text && <p className="lead" style={{ marginTop: 14, fontSize: 18 }}>{text}</p>}
+          <h2 className="h2">{b.title}</h2>
+          {b.text && <p className="lead" style={{ marginTop: 14, fontSize: 18 }}>{b.text}</p>}
         </div>
-        <div className="row">
-          <Link href={primary.href} className="btn btn--accent">{primary.label}</Link>
-          {secondary && <Link href={secondary.href} className="btn btn--outline">{secondary.label}</Link>}
-        </div>
+        <div className="row"><LinkButton to={b.first} tone="accent" /><LinkButton to={b.second} /></div>
       </div>
     </section>
   );

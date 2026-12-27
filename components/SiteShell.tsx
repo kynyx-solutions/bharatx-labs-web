@@ -2,6 +2,9 @@ import Footer from './Footer';
 import Header from './Header';
 import PartnerBar from './PartnerBar';
 import JsonLd from './JsonLd';
+import { pages } from '@/lib/content/pages';
+import { content, previewing } from '@/lib/server/content';
+import PreviewBar from './PreviewBar';
 import { site } from '@/lib/site';
 
 const orgJsonLd = {
@@ -15,15 +18,18 @@ const orgJsonLd = {
 };
 
 /** Header and footer around every public page. The admin has its own frame. */
-export default function SiteShell({ children }: { children: React.ReactNode }) {
+export default async function SiteShell({ children }: { children: React.ReactNode }) {
+  const { contact } = await content('general');
   return (
     <>
       <a href="#main" className="sr-only">Skip to content</a>
+      {previewing() && <PreviewBar pages={Object.entries(pages).filter(([id]) => id !== 'general').map(([id, p]) => ({ id, path: p.path }))} />}
       <PartnerBar />
       <Header />
-      <main id="main">{children}</main>
+      {/* The phone number is for messages such as "this could not be sent" (lib/post-form.ts). */}
+      <main id="main" data-phone={contact.phone || undefined}>{children}</main>
       <Footer />
-      <JsonLd data={orgJsonLd} />
+      <JsonLd data={{ ...orgJsonLd, ...(contact.phone && { telephone: contact.phone }), ...(contact.email && { email: contact.email }) }} />
     </>
   );
 }

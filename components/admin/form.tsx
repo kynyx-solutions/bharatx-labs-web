@@ -13,7 +13,7 @@ type Action = (state: State, form: FormData) => Promise<State>;
 export function ActionForm({ action, children, className = 'form-grid' }: { action: Action; children: React.ReactNode; className?: string }) {
   const [state, run] = useFormState(action, {});
   const [saves, setSaves] = useState(0);
-  useEffect(() => { if (state.ok) setSaves((n) => n + 1); }, [state]);
+  useEffect(() => { if (state.ok) setSaves((n) => n + 1); if (state.open) window.location.assign(state.open); }, [state]);
   return (
     <form action={run} className={className}>
       <Fragment key={saves}>{children}</Fragment>

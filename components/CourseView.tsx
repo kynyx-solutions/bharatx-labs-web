@@ -5,11 +5,13 @@ import JsonLd, { faqJsonLd, trailJsonLd } from './JsonLd';
 import { Check } from './Icons';
 import { categoryLabel, type Course } from '@/lib/data/courses';
 import { formatDate, formatFee } from '@/lib/format';
+import { content } from '@/lib/server/content';
 import { site } from '@/lib/site';
 
 /** The public page of one course. The admin's preview uses it too. */
-export default function CourseView({ course, related }: { course: Course; related: Course[] }) {
+export default async function CourseView({ course, related }: { course: Course; related: Course[] }) {
   const d = course.details;
+  const { classes } = await content('general');
   const outcomes = d?.outcomes ?? [];
   // Parts that are still empty in the admin are left off the page.
   const facts = ([['Who it’s for', d?.audience], ['Prerequisites', d?.prereq], ['Tools you’ll use', d?.tools.join(', ')]] as const).filter(([, text]) => text);
@@ -46,7 +48,7 @@ export default function CourseView({ course, related }: { course: Course; relate
               <h1 className="h1" style={{ fontSize: 'clamp(36px, 5vw, 64px)' }}>{course.title}</h1>
               <p className="lead">{d?.summary || course.blurb}</p>
               <div className="grid" style={{ marginTop: 32, gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, maxWidth: 720 }}>
-                {[['Duration', `${course.days} days · ${course.hours} hrs`], ['Timing', site.batchTime], ['Batch', 'Regular / Weekend'], ['Mode', 'Classroom, NSIC TSC']].map(([l, v]) => (
+                {[['Duration', `${course.days} days · ${course.hours} hrs`], ['Timing', classes.time], ['Batch', 'Regular / Weekend'], ['Mode', 'Classroom, NSIC TSC']].map(([l, v]) => (
                   <div key={l} className="stat-box"><div className="label">{l}</div><div className="value">{v}</div></div>
                 ))}
               </div>
@@ -59,7 +61,7 @@ export default function CourseView({ course, related }: { course: Course; relate
                 <li>Certificate after project and test</li>
                 <li>Lab access and practicals every session</li>
                 <li><strong>Free AI Resume subscription</strong></li>
-                <li>Only {site.seatsPerBatch} seats per batch</li>
+                <li>Only {classes.seats} seats per batch</li>
               </ul>
               <Link href={`/enroll?course=${course.slug}`} className="btn btn--accent btn--block">Enroll in this program</Link>
               <Link href="/batches" className="btn btn--outline btn--block">See all batch dates</Link>

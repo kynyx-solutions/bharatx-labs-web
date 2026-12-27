@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { slugify, type Course } from '@/lib/data/courses';
+import type { Course } from '@/lib/data/courses';
 
 const agent = (
   <div className="build-phone">
@@ -56,20 +56,17 @@ const resume = (
   </div>
 );
 
-/* [tile style, heading, picture, starting title of the course, which gives its web address] */
-const projects = [
-  ['agent', 'An AI agent that replies to customers', agent, 'AI Agent Development using No-Code Tools'],
-  ['dash', 'A sales dashboard that explains itself', dashboard, 'Power BI with AI Insights'],
-  ['poster', 'Posters for a real campaign', poster, 'AI Content Creation & Social Media'],
-  ['resume', 'A resume built for ATS checks', resume, 'AI Resume Building & Career Accelerator'],
-] as const;
+/* [tile style, picture], in the order of the examples in lib/content/pages.ts */
+const tiles = [['agent', agent], ['dash', dashboard], ['poster', poster], ['resume', resume]] as const;
 
 /** Example learner projects with invented sample data. Styles: `.build` in globals.css. */
-export default function BuildShowcase({ courses }: { courses: Course[] }) {
+export default function BuildShowcase({ courses, items }: { courses: Course[]; items: { title: string; course: string[] }[] }) {
   return (
     <div className="build" data-anim="cards">
-      {projects.map(([kind, title, art, courseTitle]) => {
-        const course = courses.find((c) => c.key === slugify(courseTitle));
+      {tiles.map(([kind, art], i) => {
+        const { title, course: [key] } = items[i];
+        if (!title) return null;
+        const course = courses.find((c) => c.key === key);
         return (
           <article key={kind} className="build__tile" data-kind={kind}>
             <div className="build__text">

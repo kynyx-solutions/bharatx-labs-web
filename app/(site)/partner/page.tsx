@@ -1,108 +1,91 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import CtaBand from '@/components/CtaBand';
+import Marked, { LinkButton } from '@/components/Marked';
+import PartnerLogos from '@/components/PartnerLogos';
+import { content } from '@/lib/server/content';
 import { pageMetadata } from '@/lib/server/seo';
 
 export const generateMetadata = () => pageMetadata('/partner');
 
-const teamMap = [
-  ['Leadership', 'Executive Program on AI Leadership & Digital Transformation'],
-  ['Sales & marketing', 'AI Powered Digital Marketing · AI Content Creation & Social Media'],
-  ['Finance & accounts', 'AI for Finance & Accounting · Data Analytics using Excel & AI'],
-  ['Operations & admin', 'AI Tools for Office Productivity · Business Automation using AI'],
-  ['Analysts', 'Power BI with AI Insights · Python for AI Beginners'],
-  ['Tech teams', 'AI Engineering with LLMs · RAG & Vector Databases · MLOps'],
-];
-
-const logos = [
-  ['/logos/nsic.png', 'NSIC', 72],
-  ['/logos/msme.png', 'Ministry of MSME', 56],
-  ['/logos/bharatx.png', 'BharatX Group', 64],
-  ['/logos/cehro.png', 'Cehro India', 72],
-  ['/logos/digigini.png', 'digiGini', 40],
-] as const;
-
-export default function PartnerPage() {
+export default async function PartnerPage() {
+  const [c, { partners }] = await Promise.all([content('partner'), content('general')]);
   return (
     <>
       <section className="hero">
         <div className="container">
-          <p className="eyebrow">Partner with us</p>
-          <h1 className="h1" style={{ maxWidth: 980 }}>AI skilling at scale for campuses, companies and MSME clusters.</h1>
-          <p className="lead">Bring our certification programs to your students, employees or members, delivered on your premises, at NSIC Technical Services Centre, or online.</p>
-          <div className="row" style={{ marginTop: 36 }}>
-            <a href="#institutions" className="btn btn--accent">Colleges &amp; universities</a>
-            <a href="#enterprise" className="btn btn--outline">Companies</a>
-            <a href="#government" className="btn btn--outline">Government &amp; CSR</a>
-          </div>
+          {c.hero.eyebrow && <p className="eyebrow">{c.hero.eyebrow}</p>}
+          <h1 className="h1" style={{ maxWidth: 980 }}>{c.hero.title}</h1>
+          {c.hero.text && <p className="lead"><Marked>{c.hero.text}</Marked></p>}
+          <div className="row" style={{ marginTop: 36 }}><LinkButton to={c.hero.first} tone="accent" /><LinkButton to={c.hero.second} /><LinkButton to={c.hero.third} /></div>
         </div>
       </section>
 
-      <section id="institutions" className="section">
-        <div className="container">
-          <div className="section-head">
-            <div><p className="eyebrow">For colleges &amp; universities</p><h2 className="h2">Make every graduate AI-ready before placement season.</h2></div>
-            <Link href="/contact" className="btn btn--ink">Book a campus demo</Link>
-          </div>
-          <div className="grid grid-260" style={{ gap: 16 }}>
-            {[['Value-added courses', 'Certification programs run inside your academic calendar, department by department.'], ['Faculty development programs', 'FDPs on AI for teaching, research and assessment, built on our AI for Educators track.'], ['AI & innovation lab setup', 'Lab design, tool stack, lab manuals and trainer support for an on-campus AI lab.'], ['Placement readiness', 'Job Readiness and Career Accelerator programs for final-year batches, plus free AI Resume access for every student enrolled.'], ['Workshops & hackathons', '2-day AI bootcamps, build-a-thons and guest sessions for the whole campus.'], ['Reports for accreditation', 'Batch-wise attendance, scores and certificates in formats ready for NAAC and NIRF.']].map(([h, p]) => (
-              <div key={h} className="card"><h3>{h}</h3><p>{p}</p></div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="enterprise" className="section section--white">
-        <div className="container split">
-          <div className="side" style={{ flexBasis: 380 }}>
-            <p className="eyebrow">For companies &amp; MSMEs</p>
-            <h2 className="h2">Upskill your team, role by role.</h2>
-            <p className="lead" style={{ fontSize: 17, marginBottom: 24 }}>We map each role to the right programs, train on-site or at NSIC TSC, and report completion back to HR.</p>
-            <Link href="/contact" className="btn btn--accent">Request a training plan</Link>
-          </div>
-          <div className="grow" style={{ overflowX: 'auto' }}>
-            <table className="table" style={{ minWidth: 520 }}>
-              <thead><tr><th scope="col">Team</th><th scope="col">Recommended programs</th></tr></thead>
-              <tbody>{teamMap.map(([t, p]) => <tr key={t}><td style={{ fontWeight: 600 }}>{t}</td><td className="muted">{p}</td></tr>)}</tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section id="government" className="section">
-        <div className="container">
-          <div className="card card--tint split" style={{ borderRadius: 24, padding: 'clamp(28px, 4vw, 56px)', gap: 40 }}>
-            <div className="grow">
-              <p className="eyebrow" style={{ color: 'var(--orange-text)' }}>For government, PSUs &amp; CSR</p>
-              <h2 className="h2">Digital and AI literacy drives that reach the last mile.</h2>
-              <p className="lead" style={{ fontSize: 17, color: 'var(--text-2)' }}>As the official AI partner for the Ministry of MSME &amp; NSIC, we design skilling programs for MSME clusters, government departments and CSR initiatives, with attendance, assessment and outcome reporting built in.</p>
+      {c.institutions.title && (
+        <section id="institutions" className="section">
+          <div className="container">
+            <div className="section-head">
+              <div>{c.institutions.eyebrow && <p className="eyebrow">{c.institutions.eyebrow}</p>}<h2 className="h2">{c.institutions.title}</h2></div>
+              <LinkButton to={c.institutions.button} tone="ink" />
             </div>
-            <ul className="side rule-list" style={{ color: 'var(--ink)' }}>
-              <li>AI for Government &amp; Smart Governance training</li>
-              <li>MSME cluster workshops on AI adoption</li>
-              <li>CSR-funded digital literacy programs</li>
-              <li>Sector programs for agriculture, health and education</li>
-            </ul>
+            <div className="grid grid-260" style={{ gap: 16 }}>{c.institutions.items.map((x, i) => <div key={i} className="card"><h3>{x.title}</h3><p><Marked>{x.text}</Marked></p></div>)}</div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      {c.enterprise.title && (
+        <section id="enterprise" className="section section--white">
+          <div className="container split">
+            <div className="side" style={{ flexBasis: 380 }}>
+              {c.enterprise.eyebrow && <p className="eyebrow">{c.enterprise.eyebrow}</p>}
+              <h2 className="h2">{c.enterprise.title}</h2>
+              {c.enterprise.text && <p className="lead" style={{ fontSize: 17, marginBottom: 24 }}><Marked>{c.enterprise.text}</Marked></p>}
+              <LinkButton to={c.enterprise.button} tone="accent" />
+            </div>
+            {c.enterprise.items.length > 0 && (
+              <div className="grow" style={{ overflowX: 'auto' }}>
+                <table className="table" style={{ minWidth: 520 }}>
+                  <thead><tr><th scope="col">Team</th><th scope="col">Recommended programs</th></tr></thead>
+                  <tbody>{c.enterprise.items.map((t, i) => <tr key={i}><td style={{ fontWeight: 600 }}>{t.title}</td><td className="muted">{t.text}</td></tr>)}</tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {c.government.title && (
+        <section id="government" className="section">
+          <div className="container">
+            <div className="card card--tint split" style={{ borderRadius: 24, padding: 'clamp(28px, 4vw, 56px)', gap: 40 }}>
+              <div className="grow">
+                {c.government.eyebrow && <p className="eyebrow" style={{ color: 'var(--orange-text)' }}>{c.government.eyebrow}</p>}
+                <h2 className="h2">{c.government.title}</h2>
+                {c.government.text && <p className="lead" style={{ fontSize: 17, color: 'var(--text-2)' }}><Marked>{c.government.text}</Marked></p>}
+              </div>
+              {c.government.points.length > 0 && <ul className="side rule-list" style={{ color: 'var(--ink)' }}>{c.government.points.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="section section--white">
         <div className="container">
-          <div className="row" style={{ gap: '24px 48px', paddingBottom: 56, marginBottom: 64, borderBottom: '1px solid var(--line)' }}>
+          <div className="row" style={{ gap: '24px 48px' }}>
             <span className="eyebrow" style={{ margin: 0 }}>Organisations we work with</span>
-            {logos.map(([src, alt, h]) => <Image key={alt} src={src} alt={alt} width={200} height={h} style={{ height: h, width: 'auto' }} />)}
+            <Image src="/logos/nsic.png" alt="NSIC" width={49} height={72} style={{ height: 72, width: 'auto' }} />
+            <Image src="/logos/msme.png" alt="Ministry of MSME" width={128} height={56} style={{ height: 56, width: 'auto' }} />
+            <PartnerLogos items={partners.items} />
           </div>
-          <h2 className="h2" style={{ marginBottom: 32 }}>How a partnership works</h2>
-          <ol className="grid grid-200" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-            {[['Needs assessment', 'A call to understand your learners, goals and calendar.'], ['Program design', 'We pick and adapt programs from our catalogue and share a plan.'], ['Delivery', 'Trainer-led sessions with practicals, at your venue or ours.'], ['Assessment & report', 'Projects, tests, certificates and a completion report.']].map(([h, p]) => (
-              <li key={h} className="topline"><h3>{h}</h3><p>{p}</p></li>
-            ))}
-          </ol>
+          {c.how.title && c.how.items.length > 0 && (
+            <div style={{ marginTop: 56, paddingTop: 64, borderTop: '1px solid var(--line)' }}>
+              <h2 className="h2" style={{ marginBottom: 32 }}>{c.how.title}</h2>
+              <ol className="grid grid-200" style={{ listStyle: 'none', margin: 0, padding: 0 }}>{c.how.items.map((x, i) => <li key={i} className="topline"><h3>{x.title}</h3><p><Marked>{x.text}</Marked></p></li>)}</ol>
+            </div>
+          )}
         </div>
       </section>
 
-      <CtaBand title="Let’s plan a program for your organisation." primary={{ href: '/contact', label: 'Book a 30-minute call' }} />
+      <CtaBand band={c.end} />
     </>
   );
 }

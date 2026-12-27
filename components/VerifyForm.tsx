@@ -3,16 +3,17 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Certificate from './Certificate';
+import Marked from './Marked';
 import { CheckCircle, XCircle } from './Icons';
 import { formatDate } from '@/lib/format';
 import type { CheckResult } from '@/lib/server/certs';
-import { site } from '@/lib/site';
 import { centres } from '@/lib/data/centres';
 
 type By = 'number' | 'person';
 const UNAVAILABLE = 'Verification is unavailable right now. Try again in a minute.';
 
-export default function VerifyForm() {
+/** `write`: "Write to …" with the address for doubts about a certificate. */
+export default function VerifyForm({ write }: { write: string }) {
   const params = useSearchParams();
   const [by, setBy] = useState<By>('number');
   const [id, setId] = useState(params.get('id') ?? '');
@@ -108,7 +109,7 @@ export default function VerifyForm() {
           <XCircle color="var(--error)" />
           <div>
             <div style={{ fontWeight: 700, color: '#7f1d1d', fontSize: 18 }}>{by === 'number' ? 'No certificate found with this number' : 'No certificate found for these details'}</div>
-            <p className="muted" style={{ margin: '6px 0 0' }}>{by === 'number' ? 'Check the number for typing errors.' : 'The name and the mobile number or email must both match what was registered with us.'} If you believe this certificate is genuine, write to {site.contact.verificationEmail} with a copy and we’ll confirm within two working days.</p>
+            <p className="muted" style={{ margin: '6px 0 0' }}>{by === 'number' ? 'Check the number for typing errors.' : 'The name and the mobile number or email must both match what was registered with us.'} If you believe this certificate is genuine, <Marked>{write}</Marked> with a copy and we’ll confirm within two working days.</p>
           </div>
         </div>
       )}

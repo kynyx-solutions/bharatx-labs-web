@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { content } from '@/lib/server/content';
 import { site } from '@/lib/site';
 
 const cols = [
@@ -13,14 +14,15 @@ const cols = [
   },
 ];
 
-export default function Footer() {
+export default async function Footer() {
+  const { footer } = await content('general');
   return (
     <footer className="site-footer">
       <div className="container">
         <div className="site-footer__grid">
           <div>
             <div className="site-footer__brand">BharatX Labs</div>
-            <p style={{ margin: '10px 0 0', fontSize: 14 }}>Certification courses in AI and digital skills, and AI solutions for businesses.</p>
+            {footer.text && <p style={{ margin: '10px 0 0', fontSize: 14 }}>{footer.text}</p>}
             <p style={{ margin: '12px 0 0', fontSize: 14, color: 'var(--on-dark)' }}><strong>{site.partnerLine}</strong></p>
           </div>
           {cols.map((c) => (

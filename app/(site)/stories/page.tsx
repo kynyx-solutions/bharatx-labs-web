@@ -1,29 +1,40 @@
 import PageHero from '@/components/PageHero';
 import StoriesGrid from '@/components/StoriesGrid';
 import CtaBand from '@/components/CtaBand';
-import { Play } from '@/components/Icons';
+import { LinkButton } from '@/components/Marked';
+import { Face } from '@/components/Photo';
+import { content } from '@/lib/server/content';
 import { pageMetadata } from '@/lib/server/seo';
 
 export const generateMetadata = () => pageMetadata('/stories');
 
-export default function StoriesPage() {
+export default async function StoriesPage() {
+  const c = await content('stories');
+  const f = c.featured;
+  const featured = f.quote && f.name;
   return (
     <>
-      <PageHero eyebrow="Success stories" title="Real people. Real projects. Real results." lead="Learners, businesses and institutions on what changed after working with BharatX Labs." />
-      <section style={{ padding: '64px 0 24px' }}>
-        <div className="container">
-          <div className="card split split--center" style={{ borderRadius: 22, padding: 'clamp(22px, 3vw, 36px)', gap: 28 }}>
-            <div className="grow card card--tint stack" style={{ aspectRatio: '16 / 9', alignItems: 'center', justifyContent: 'center', flexBasis: 440 }}><Play size={48} color="#086828" />[Featured video testimonial]</div>
-            <div className="side stack">
+      <PageHero eyebrow={c.hero.eyebrow} title={c.hero.title} lead={c.hero.text} />
+      {featured && (
+        <section style={{ padding: '64px 0 24px' }}>
+          <div className="container">
+            <div className="card stack" style={{ borderRadius: 22, padding: 'clamp(24px, 4vw, 48px)', gap: 20, alignItems: 'flex-start' }}>
               <span className="mono small">FEATURED STORY</span>
-              <blockquote style={{ margin: 0, fontFamily: 'var(--f-display)', fontSize: 'clamp(22px, 2.4vw, 30px)', lineHeight: 1.25, fontWeight: 700 }}>“[Headline quote from the learner about what they achieved.]”</blockquote>
-              <p className="muted" style={{ margin: 0 }}>[Name], [Role / city] · Professional Certificate Program, Batch [N]</p>
+              <blockquote style={{ margin: 0, fontFamily: 'var(--f-display)', fontSize: 'clamp(22px, 2.4vw, 30px)', lineHeight: 1.25, fontWeight: 700 }}>“{f.quote}”</blockquote>
+              <div className="row" style={{ gap: 14, flexWrap: 'nowrap' }}><Face photo={f.photo} name={f.name} size={64} /><div><strong>{f.name}</strong>{f.who && <div className="small">{f.who}</div>}</div></div>
+              <LinkButton to={{ label: f.video && 'Watch the video', href: f.video }} />
             </div>
           </div>
+        </section>
+      )}
+      <section style={{ padding: '56px 0 80px' }}>
+        <div className="container">
+          {c.list.items.length > 0 ? <StoriesGrid items={c.list.items} /> : !featured && (
+            <div className="card" style={{ padding: 28 }}><h2 className="h3">Our first stories are on the way.</h2><p style={{ marginTop: 8 }}>We publish them once learners and partners have shared them with us.</p></div>
+          )}
         </div>
       </section>
-      <section style={{ padding: '40px 0 80px' }}><div className="container"><StoriesGrid /></div></section>
-      <CtaBand title="Completed a program? Share your story." text="Tell us what you built and what changed. Featured learners get a spotlight on our website and social media." primary={{ href: '/contact', label: 'Share my story' }} secondary={{ href: '/batches', label: 'Start your own' }} />
+      <CtaBand band={c.end} />
     </>
   );
 }

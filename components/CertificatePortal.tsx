@@ -1,10 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { LinkButton } from './Marked';
 import Certificate from './Certificate';
 import { Download, LinkedIn } from './Icons';
 import { formatDate } from '@/lib/format';
 import type { PublicCertificate } from '@/lib/certificates';
+import type { Button } from '@/lib/content/fields';
 import { site } from '@/lib/site';
 
 type IdType = 'mobile' | 'email' | 'reg';
@@ -30,7 +32,7 @@ function linkedInAddUrl(c: PublicCertificate) {
   return `https://www.linkedin.com/profile/add?${p.toString()}`;
 }
 
-export default function CertificatePortal() {
+export default function CertificatePortal({ resume }: { resume: Button }) {
   const [step, setStep] = useState(1);
   const [name, setName] = useState('');
   const [type, setType] = useState<IdType>('mobile');
@@ -144,7 +146,7 @@ export default function CertificatePortal() {
           ))}
           <div className="card card--tint row" style={{ justifyContent: 'space-between' }}>
             <span>Next step: put your certificate to work with your <strong>free AI Resume subscription</strong>.</span>
-            <a href={site.aiResumeUrl} className="btn btn--accent" target="_blank" rel="noopener">Open AI Resume</a>
+            <LinkButton to={{ ...resume, label: resume.href && 'Open AI Resume' }} tone="accent" />
           </div>
         </>
       )}

@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import type { PublicBatch } from '@/lib/data/batches';
 import { formatDate, formatFee } from '@/lib/format';
-import { FORM_FAILED } from '@/lib/post-form';
+import { formFailed } from '@/lib/post-form';
 import { CheckCircle } from './Icons';
 import NotifyForm from './NotifyForm';
 import SpamTrap from './SpamTrap';
@@ -58,11 +58,11 @@ export default function EnrollFlow({ batches, titles }: { batches: PublicBatch[]
       if (photo) body.append('photo', photo);
       const res = await fetch('/api/enroll', { method: 'POST', body });
       const data = await res.json();
-      if (!res.ok) { setError(res.status < 500 ? data.error : FORM_FAILED); return; }
+      if (!res.ok) { setError(res.status < 500 ? data.error : formFailed()); return; }
       setEnrollmentId(data.enrollmentId);
       setStep(4);
     } catch {
-      setError(FORM_FAILED);
+      setError(formFailed());
     } finally {
       setSending(false);
     }

@@ -637,3 +637,10 @@ button, input, select, textarea { font: inherit; }
 .post-card--lead { flex-direction: row; flex-wrap: wrap; margin-bottom: 28px; }
 .post-card--lead > :first-child { flex: 1 1 420px; width: auto; min-width: 0; min-height: 260px; }
 .post-card--lead .post-card__text { flex: 1 1 360px; justify-content: center; padding: clamp(22px, 3vw, 40px); }
+
+/* Content from the admin */
+.face { position: relative; overflow: hidden; flex-shrink: 0; aspect-ratio: 1 / 1; display: grid; place-items: center; border-radius: 18px; background: var(--green-tint); color: var(--green); font-family: var(--f-display); font-weight: 800; font-size: 64px; }
+.partner-logo { width: auto; height: auto; max-width: 140px; max-height: 72px; }
+.partner-logo--big { max-width: 80%; max-height: 124px; }
+.preview-bar { position: sticky; top: 0; z-index: 100; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; padding: 10px 16px; background: var(--orange); color: var(--on-accent); font-size: 15px; text-align: center; }
+.preview-bar a { color: inherit; font-weight: 700; }

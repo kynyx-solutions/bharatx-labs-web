@@ -1,13 +1,14 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { headers } from 'next/headers';
+import { draftMode, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { CourseStatus } from '@/lib/labels';
 import { clearSessionCookie, requireAdmin, sessionToken, setSessionCookie } from '@/lib/server/admin-session';
 import { audit, type Admin } from '@/lib/server/audit';
 import * as auth from '@/lib/server/auth';
 import * as batches from '@/lib/server/batches';
+import * as pageContent from '@/lib/server/content';
 import * as certs from '@/lib/server/certs';
 import * as courses from '@/lib/server/courses';
 import { hasFile, savePublicPhoto } from '@/lib/server/files';
@@ -20,7 +21,8 @@ import { alertEmail, setSetting } from '@/lib/server/settings';
 import * as students from '@/lib/server/students';
 import { isEmail, text, today, UserError, whole } from '@/lib/server/util';
 
-export type State = { ok?: string; error?: string; url?: string };
+/** `open`: an address to load afresh, such as a preview. `base`: when a page was last saved. */
+export type State = { ok?: string; error?: string; url?: string; open?: string; base?: string };
 type Result = State & { go?: string };
 
 async function attempt(work: () => Promise<Result>): Promise<State> {
@@ -58,6 +60,7 @@ export async function logout() {
   const token = sessionToken();
   if (token) await auth.endSession(token);
   clearSessionCookie();
+  draftMode().disable();
   redirect('/admin/login');
 }
 
@@ -144,6 +147,22 @@ export async function uploadPhoto(form: FormData): Promise<State> {
     if (!hasFile(photo)) throw new UserError('Choose a photo.');
     return { url: `/media/${await savePublicPhoto(photo)}` };
   });
+}
+
+/* Website texts */
+
+/** `then`: publish for everyone, keep as a draft, or keep and show the preview. */
+export async function savePage(id: string, json: string, base: string, then: 'save' | 'publish' | 'preview'): Promise<State> {
+  return asAdmin(async (a) => {
+    const saved = await pageContent.savePage(a, String(id), String(json), String(base), then === 'publish');
+    return { base: saved, ok: then === 'publish' ? 'Published. The website shows it now.' : 'Draft saved. Visitors do not see it yet.', ...(then === 'preview' && { open: `/admin/preview/website?page=${id}` }) };
+  }, then === 'publish');
+}
+export async function restorePage(id: string, version: number | 'start') {
+  return asAdmin(async (a) => { await pageContent.restorePage(a, id, version); return { open: `/admin/content/${id}` }; });
+}
+export async function discardDraft(id: string) {
+  return asAdmin(async (a) => { await pageContent.discardDraft(a, id); return { open: `/admin/content/${id}` }; });
 }
 
 /* Google */

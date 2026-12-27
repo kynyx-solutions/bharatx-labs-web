@@ -40,16 +40,18 @@ export async function saveResume(file: File, on: Db = db) {
 
 export const getFile = (id: string) => one<StoredFile>('select id, mime, name, data from files where id = $1', [id]);
 
-/** Course, blog and share photos, which anyone may open. Students' photos and resumes are in the same table but never public. */
+/** Course, blog, page and share photos, which anyone may open. Students' photos and resumes are in the same table but never public. */
 export const getPublicPhoto = (id: string) => one<StoredFile>('select id, mime, name, data from files where id = $1 and public', [id]);
 
 const UNUSED = `not exists (select 1 from students where photo_id = f.id) and not exists (select 1 from enrollments where photo_id = f.id)
   and not exists (select 1 from certificates where photo_id = f.id) and not exists (select 1 from leads where file_id = f.id)
   and not exists (select 1 from courses where photo_id = f.id) and not exists (select 1 from seo_pages where image_id = f.id)
-  and not exists (select 1 from posts where cover_id = f.id or body::text like '%' || f.id || '%')`;
+  and not exists (select 1 from posts where cover_id = f.id or body::text like '%' || f.id || '%')
+  and not exists (select 1 from page_content where draft::text like '%' || f.id || '%' or live::text like '%' || f.id || '%')
+  and not exists (select 1 from page_versions where content::text like '%' || f.id || '%')`;
 
 /** Removes these files if nothing refers to them any more. */
 export const deleteUnusedFiles = (ids: (string | null)[], on: Db = db) => on.query(`delete from files f where f.id = any($1::uuid[]) and ${UNUSED}`, [ids.filter(Boolean)]);
 
-/** Removes public photos that nothing uses. New ones stay for a week, because the post they belong to may not be saved yet. */
+/** Removes public photos that nothing uses. New ones stay for a week, because the post or page they belong to may not be saved yet. */
 export const sweepPhotos = (on: Db = db) => on.query(`delete from files f where f.public and f.created_at < now() - interval '7 days' and ${UNUSED}`);

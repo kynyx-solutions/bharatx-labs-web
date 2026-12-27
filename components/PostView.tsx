@@ -55,7 +55,7 @@ export default function PostView({ post, more }: { post: PostRow; more: PostCard
           <div className="container"><h2 className="h2" style={{ fontSize: 34, marginBottom: 24 }}>More to read</h2><div className="grid grid-300">{more.map((p) => <Card key={p.slug} post={p} />)}</div></div>
         </section>
       )}
-      <CtaBand title="Learn it in a classroom." text="Certification courses in AI and digital skills with NSIC Technical Services Centre, Okhla, New Delhi." primary={{ href: '/academy', label: 'See our courses' }} secondary={{ href: '/batches', label: 'Upcoming batches' }} />
+      <CtaBand band={{ title: 'Learn it in a classroom.', text: 'Certification courses in AI and digital skills with NSIC Technical Services Centre, Okhla, New Delhi.', first: { href: '/academy', label: 'See our courses' }, second: { href: '/batches', label: 'Upcoming batches' } }} />
     </>
   );
 }
